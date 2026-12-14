@@ -7,7 +7,7 @@ Five-sense environment tower on a Raspberry Pi Zero 2 W. Current design: **v6**.
 The Pi logs on its own, around the clock; a PC only collects copies of the data. Any Windows 10/11 PC on the lab tailnet can do it. No admin rights needed, apart from installing Tailscale.
 
 1. **Install Tailscale** and sign in to the lab tailnet, the one that lists `sensecube`: https://tailscale.com/download/windows (or `winget install Tailscale.Tailscale`).
-2. **Get this repo:** `git clone <repo URL>`, or Code > Download ZIP on GitHub and unzip it.
+2. **Get this repo** (private: the PC's GitHub account needs access): `git clone https://github.com/AviS2007/SenseCube.git`, or open that page and use Code > Download ZIP.
 3. **Run the setup** from the repo folder in PowerShell:
 
    ```powershell
