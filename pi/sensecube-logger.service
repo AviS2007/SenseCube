@@ -1,0 +1,20 @@
+[Unit]
+Description=SenseCube v3 sensor logger
+After=multi-user.target
+
+[Service]
+Type=simple
+User=sensecube
+WorkingDirectory=/home/sensecube/sensecube
+ExecStartPre=/bin/sleep 5
+# If the mux missed its probe at boot (loose input plug), re-attach it so the channel buses exist.
+ExecStartPre=+/bin/sh -c '[ -e /sys/bus/i2c/devices/1-0070/channel-0 ] || echo 1-0070 > /sys/bus/i2c/drivers/pca954x/bind; exit 0'
+# No clock battery: wait up to 60 s for network time so rows get the right date.
+ExecStartPre=/bin/sh -c 'for i in $(seq 60); do [ "$(timedatectl show -p NTPSynchronized --value)" = yes ] && exit 0; sleep 1; done; exit 0'
+TimeoutStartSec=120
+ExecStart=/home/sensecube/sensecube/venv/bin/python -u sensecube_read.py --csv-dir /home/sensecube/sensecube/data --interval 2
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

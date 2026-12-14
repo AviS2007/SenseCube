@@ -1,0 +1,17 @@
+#!/bin/sh
+out=/boot/firmware/sensecube_diag.txt
+{
+  echo "== SenseCube boot report $(date -Is)"
+  echo "-- uptime"; uptime
+  echo "-- ip"; ip -br addr
+  echo "-- wifi"; nmcli -t -f DEVICE,STATE,CONNECTION dev; nmcli -t -f NAME,TYPE,AUTOCONNECT con
+  iw dev wlan0 link 2>&1; iw reg get 2>&1 | head -3
+  echo "-- saved networks"; ls -la /etc/netplan /etc/NetworkManager/system-connections /run/NetworkManager/system-connections 2>&1
+  echo "-- wifi scan"; nmcli -t -f SSID,CHAN,SIGNAL dev wifi list --rescan yes 2>&1 | head -15
+  echo "-- NetworkManager log"; journalctl -b -u NetworkManager --no-pager 2>&1 | grep -vE "device \(lo\)|plugin" | tail -40
+  echo "-- ssh"; systemctl is-active ssh
+  echo "-- undervoltage/throttle"; vcgencmd get_throttled 2>&1
+  echo "-- mux"; dmesg | grep -E "pca954x"
+  echo "-- i2c"; i2cdetect -y 1 2>&1; i2cdetect -y 3 2>&1
+} > "$out.tmp" 2>&1
+mv "$out.tmp" "$out"; sync

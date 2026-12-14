@@ -1,0 +1,6 @@
+[Unit]
+Description=SenseCube boot report 90 s after boot
+[Timer]
+OnBootSec=90
+[Install]
+WantedBy=timers.target

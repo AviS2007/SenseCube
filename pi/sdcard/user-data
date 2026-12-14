@@ -1,0 +1,79 @@
+#cloud-config
+# SenseCube v3 first boot
+
+hostname: sensecube
+manage_etc_hosts: true
+timezone: America/Toronto
+
+# Login is by SSH key only (the sensecube_ed25519 key on the bench PC).
+users:
+- name: sensecube
+  groups: users,adm,dialout,audio,video,plugdev,sudo,i2c,spi,gpio
+  shell: /bin/bash
+  lock_passwd: true
+  sudo: ALL=(ALL) NOPASSWD:ALL
+  ssh_authorized_keys:
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAYWqFQp3I2nxwkghk9n1WmJ5Vp/r5prAb5/FC3ggZtW sensecube-claude
+
+ssh_pwauth: false
+enable_ssh: true
+
+rpi:
+  interfaces:
+    i2c: true
+    spi: true
+
+package_update: true
+packages:
+- i2c-tools
+- python3-spidev
+- python3-smbus2
+- alsa-utils
+
+runcmd:
+- [cp, /boot/firmware/sensecube_check.py, /home/sensecube/sensecube_check.py]
+- [chown, "sensecube:sensecube", /home/sensecube/sensecube_check.py]
+- [systemctl, daemon-reload]
+- [systemctl, enable, --now, sensecube-diag.timer]
+- [/usr/local/bin/sensecube-diag]
+
+# Boot report: about 90 s after every boot the Pi writes
+# /boot/firmware/sensecube_diag.txt, readable from a PC.
+write_files:
+- path: /usr/local/bin/sensecube-diag
+  permissions: '0755'
+  content: |
+    #!/bin/sh
+    out=/boot/firmware/sensecube_diag.txt
+    {
+      echo "== SenseCube boot report $(date -Is)"
+      echo "-- uptime"; uptime
+      echo "-- ip"; ip -br addr
+      echo "-- wifi"; nmcli -t -f DEVICE,STATE,CONNECTION dev; nmcli -t -f NAME,TYPE,AUTOCONNECT con
+      iw dev wlan0 link 2>&1; iw reg get 2>&1 | head -3
+      echo "-- rfkill"; rfkill 2>&1
+      echo "-- NetworkManager log"; journalctl -b -u NetworkManager --no-pager 2>&1 | tail -40
+      echo "-- ssh"; systemctl is-active ssh; ls /etc/ssh/ssh_host_*_key.pub
+      echo "-- failed units"; systemctl --failed --no-pager
+      echo "-- cloud-init"; cloud-init status --long 2>&1
+      echo "-- undervoltage/throttle"; vcgencmd get_throttled 2>&1
+      echo "-- i2c"; ls /dev/i2c-* 2>&1; i2cdetect -y 1 2>&1
+      echo "-- sound"; aplay -l 2>&1; arecord -l 2>&1
+      echo "-- kernel errors"; dmesg --level=err,warn 2>&1 | tail -40
+    } > "$out.tmp" 2>&1
+    mv "$out.tmp" "$out"; sync
+- path: /etc/systemd/system/sensecube-diag.service
+  content: |
+    [Unit]
+    Description=SenseCube boot report to /boot/firmware
+    [Service]
+    Type=oneshot
+    ExecStart=/usr/local/bin/sensecube-diag
+- path: /etc/systemd/system/sensecube-diag.timer
+  content: |
+    [Unit]
+    Description=SenseCube boot report 90 s after boot
+    [Timer]
+    OnBootSec=90
+    [Install]
+    WantedBy=timers.target

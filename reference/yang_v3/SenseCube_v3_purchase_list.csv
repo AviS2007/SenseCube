@@ -1,0 +1,87 @@
+Group,Item,Qty,Unit price,Currency,Line (CAD),Vendor,Link,Goes to,Note
+Tower electronics,Raspberry Pi Zero 2 W,0,0.0,CAD,0.0,on hand,,Brain bay,You have these; buy the 2x20 header below only if yours has none
+Tower electronics,"microSD 32 GB, SanDisk Extreme Pro",1,29.45,CAD,29.45,PiShop.ca,https://www.pishop.ca/product/class-10-microsd-card-extreme-pro-32-gb-blank-bulk/,Pi,
+Tower electronics,"Raspberry Pi 15 W USB-C supply, 5.1 V 3 A",1,11.95,CAD,11.95,PiShop.ca,https://www.pishop.ca/product/raspberry-pi-15w-power-supply-us-black/,Rear USB-C,
+Tower electronics,USB-C power breakout (Adafruit 4090),1,4.14,CAD,4.14,Newark Canada,https://canada.newark.com/search?st=adafruit%204090,"Brain floor, rear",
+Tower electronics,Perma-Proto Bonnet Mini kit (Adafruit 3203),1,7.95,CAD,7.95,PiShop.ca,https://www.pishop.ca/product/adafruit-perma-proto-bonnet-mini-kit/,On the Pi: wiring hub,
+Tower electronics,2x20 male header for the Pi,1,1.25,CAD,1.25,PiShop.ca,https://www.pishop.ca/product/break-away-0-1-2x20-pin-strip-dual-male-header/,Pi GPIO,Only if your Pi has no header
+Tower electronics,"Pololu D24V22F3 3.3 V 2.6 A buck (U1, 3V3S rail)",1,17.57,CAD,17.57,RobotShop Canada,https://ca.robotshop.com/products/pololu-33v-26a-step-down-voltage-regulator-d24v22f3,Bonnet,RobotShop restocking; alternative Pololu direct US$26.95
+Tower electronics,SparkFun Qwiic Mux 8-channel TCA9548A (BOB-16784),1,10.01,CAD,10.01,Mouser.ca,https://www.mouser.ca/en/ProductDetail/SparkFun/BOB-16784?qs=sPbYRqrBIVnpBd98lhP0Mw%3D%3D,P11 bracket,
+Tower electronics,Adafruit MCP9601 thermocouple amplifier (5165),1,21.53,CAD,21.53,Mouser.ca,https://www.mouser.ca/en/ProductDetail/Adafruit/5165?qs=TCDPyi3sCW3Yx0TWrDHJKg%3D%3D,"Rear wall, above the type-K jack",
+Tower electronics,Camera Module 3 Wide,1,50.95,CAD,50.95,PiShop.ca,https://www.pishop.ca/product/raspberry-pi-camera-module-3-wide/,Eye cradle,
+Tower electronics,"Pi Zero camera cable 22-15 pin, 150 mm",1,7.45,CAD,7.45,PiShop.ca,https://www.pishop.ca/product/raspberry-pi-zero-v1-3-camera-cable/,C07,
+Tower electronics,MLX90640 thermal camera 110 deg (SparkFun SEN-14843),1,115.72,CAD,115.72,RobotShop Canada,https://ca.robotshop.com/products/sparkfun-ir-array-breakout-board-110-degree-fov-mlx90640-qwiic,Eye cradle,RobotShop restocking; SparkFun direct US$39.95 in stock (same part)
+Tower electronics,AS7341 spectral sensor (Adafruit 4698),1,26.58,CAD,26.58,Newark Canada,https://canada.newark.com/search?st=adafruit%204698,Lid,
+Tower electronics,VEML7700 lux sensor (Adafruit 4162),1,6.94,CAD,6.94,Newark Canada,https://canada.newark.com/search?st=adafruit%204162,Lid,
+Tower electronics,LTR390 UV sensor (Adafruit 4831),1,6.94,CAD,6.94,Newark Canada,https://canada.newark.com/search?st=adafruit%204831,Lid,
+Tower electronics,STHS34PF80 IR presence (Adafruit 6426),1,14.95,USD,20.63,Adafruit,https://www.adafruit.com/product/6426,Front wall,No Canadian stockist found
+Tower electronics,C4001 24 GHz presence radar (DFRobot SEN0610),1,18.17,CAD,18.17,RobotShop Canada,https://ca.robotshop.com/products/dfrobot-gravity-c4001-24ghz-mmwave-human-presence-detection-sensor-12m-i2c-uart,Behind the radome,
+Tower electronics,SPH0645 I2S microphone (Adafruit 3421),2,11.95,CAD,23.9,PiShop.ca,https://www.pishop.ca/product/adafruit-i2s-mems-microphone-breakout-sph0645lm4h/,Side walls,
+Tower electronics,"Sensirion SEN66 (PM, RH, T, VOC, NOx, CO2)",1,97.05,CAD,97.05,Newark Canada,https://canada.newark.com/search?st=20AM3985,Nose bay,
+Tower electronics,BME688 (Adafruit 5046),1,27.98,CAD,27.98,Newark Canada,https://canada.newark.com/search?st=adafruit%205046,"Nose bay, right wall",
+Tower electronics,SHT45 (Adafruit 5665),1,17.62,CAD,17.62,Newark Canada,https://canada.newark.com/search?st=adafruit%205665,"Nose bay, left wall",
+Tower electronics,BMP580 (Adafruit 6411),1,7.95,USD,10.97,Adafruit,https://www.adafruit.com/product/6411,"Taste bay, left slot",No Canadian stockist found
+Tower electronics,Electrochemical gas sensor H2 (DFRobot SEN0473),1,239.86,CAD,239.86,RobotShop Canada,https://ca.robotshop.com/products/gravity-h2-sensor-calibrated-i2c-uart,"Nose bay, front",O2 SEN0465 CA$121.29 or CO SEN0466 CA$95.57 fit the same bracket
+Tower electronics,ADXL355 accelerometer (EVAL-ADXL355-PMDZ),1,71.38,CAD,71.38,Newark Canada,https://canada.newark.com/search?st=EVAL-ADXL355-PMDZ,Foot (bonded),
+Tower electronics,TMP117 (Adafruit 4821),1,16.13,CAD,16.13,Newark Canada,https://canada.newark.com/search?st=adafruit%204821,Foot (thermal tape),
+Tower electronics,MLX90393 magnetometer (Adafruit 4022),1,13.96,CAD,13.96,Newark Canada,https://canada.newark.com/search?st=adafruit%204022,"Taste bay, right slot",
+Tower electronics,"Type-K probe, 1 m (Adafruit 3245)",1,13.96,CAD,13.96,Newark Canada,https://canada.newark.com/search?st=adafruit%203245,Hotplate or bath,
+Tower electronics,Mini type-K panel jack (Omega MPJ-K-F),1,7.24,CAD,7.24,DwyerOmega Canada,https://www.dwyeromega.com/en-ca/miniature-thermocouple-panel-jack-connectors/MPJ/p/MPJ-K-F,Rear wall,
+Tower electronics,Mini type-K plug (Omega SMPW-K-M),1,6.28,CAD,6.28,DwyerOmega Canada,https://www.dwyeromega.com/en-ca/miniature-thermocouple-connectors/SMPW/p/SMPW-K-M,On the probe lead,
+Tower electronics,"Type-K extension wire 24 AWG, 25 ft (Omega EXPP-K-24-25)",1,67.98,CAD,67.98,DwyerOmega Canada,https://www.dwyeromega.com/en-ca/k-type-thermocouple-extension-wire/EXGG-KX-WIRE/p/EXPP-K-24-25,C08 (only 60 mm used),
+Taste bay and probes,Atlas EZO-pH circuit,1,45.99,USD,63.47,Atlas Scientific,https://atlas-scientific.com/embedded-solutions/ezo-ph-circuit/,Taste bay,No Canadian stockist in stock; set to I2C on the bench
+Taste bay and probes,Atlas EZO-EC circuit,1,67.99,USD,93.83,Atlas Scientific,https://atlas-scientific.com/embedded-solutions/ezo-conductivity-circuit/,Taste bay,No Canadian stockist in stock; set to I2C on the bench
+Taste bay and probes,Atlas EZO-DO circuit,1,53.99,USD,74.51,Atlas Scientific,https://atlas-scientific.com/embedded-solutions/ezo-dissolved-oxygen-circuit/,Taste bay,No Canadian stockist in stock; set to I2C on the bench
+Taste bay and probes,Atlas EZO-RTD circuit,1,35.99,USD,49.67,Atlas Scientific,https://atlas-scientific.com/embedded-solutions/ezo-rtd-temperature-circuit/,Taste bay,No Canadian stockist in stock; set to I2C on the bench
+Taste bay and probes,"Atlas isolated carrier ISCCB-2 (pH, EC, DO)",3,32.99,USD,136.58,Atlas Scientific,https://atlas-scientific.com/carrier-boards/electrically-isolated-ezo-carrier-board-gen-2/,Taste bay,
+Taste bay and probes,"Atlas carrier SCCB (RTD), SMA version",1,13.99,USD,19.31,Atlas Scientific,https://atlas-scientific.com/carrier-boards/ezo-carrier-board/,Taste bay,
+Taste bay and probes,Lab-grade pH probe ENV-40-pH,1,99.99,USD,137.99,Atlas Scientific,https://atlas-scientific.com/probes/ph-probe/,In the sample,
+Taste bay and probes,Conductivity probe K 1.0,1,139.99,USD,193.19,Atlas Scientific,https://atlas-scientific.com/probes/conductivity-probe-k-1-0/,In the sample,
+Taste bay and probes,Dissolved-oxygen probe ENV-40-DOX,1,249.99,USD,344.99,Atlas Scientific,https://atlas-scientific.com/probes/dissolved-oxygen-probe/,In the sample,
+Taste bay and probes,PT-1000 temperature probe,1,23.99,USD,33.11,Atlas Scientific,https://atlas-scientific.com/probes/pt-1000-temperature-probe/,In the sample,
+Probe calibration and storage,pH 4/7/10 calibration solutions,1,23.99,USD,33.11,Atlas Scientific,https://atlas-scientific.com/calibration-solutions/ph-4-00-7-00-10-00-calibration-solutions/,Probes,
+Probe calibration and storage,Conductivity calibration set K 1.0,1,15.99,USD,22.07,Atlas Scientific,https://atlas-scientific.com/calibration-solutions/conductivity-set-k-1-0/,Probes,
+Probe calibration and storage,Zero dissolved-oxygen calibration set,1,22.99,USD,31.73,Atlas Scientific,https://atlas-scientific.com/calibration-solutions/zero-dissolved-oxygen-calibration-solution-set/,Probes,
+Probe calibration and storage,pH probe storage solution 125 mL,1,13.99,USD,19.31,Atlas Scientific,https://atlas-scientific.com/calibration-solutions/ph-storage-solution/,Probes,
+Skin pod,TAL221 mini load cell 100 g (SparkFun SEN-14727),1,14.5,USD,20.01,SparkFun,https://www.sparkfun.com/products/14727,Pod pedestal,No Canadian stockist found
+Skin pod,SparkFun Qwiic Scale NAU7802 (SEN-15242),1,8.5,CAD,8.5,RobotShop Canada,https://ca.robotshop.com/products/sparkfun-qwiic-scale-breakout-board-nau7802,Pod floor,Backorder; set AVDD to 2.7 V
+Skin pod,Modern Device Wind Sensor Rev P,1,55.0,EUR,82.5,Digital Smarties / JeeLabs Shop,https://www.digitalsmarties.net/products/wind-sensor-rev-p,Pod posts,EU reseller; maker sold out
+Skin pod,ADS1115 16-bit ADC (Adafruit 1085),1,20.97,CAD,20.97,Newark Canada,https://canada.newark.com/search?st=adafruit%201085,Pod side wall,
+Skin pod,Pololu U3V16F12 12 V boost,1,9.93,CAD,9.93,RobotShop Canada,https://ca.robotshop.com/products/pololu-12v-step-up-voltage-regulator-u3v16f12,Pod side wall (foam tape),Restocking; BC Robotics REG-026 CA$5.95 in stock as fallback
+Skin pod,1N4148 diode (Rev P supply drop),2,0.144,CAD,0.29,Mouser.ca,https://www.mouser.ca/en/ProductDetail/onsemi/1N4148?qs=i4Fj9T%2FoRm8RMUhj5DeFQg%3D%3D,P03 lead,
+"Cables, connectors and power parts","STEMMA QT / Qwiic JST-SH 4-pin cable, 50 mm",2,1.37,CAD,2.74,Mouser.ca,https://www.mouser.ca/en/ProductDetail/Adafruit/4399?qs=xZ%2FP%252Ba9zWqZ%2FTpT35o5XxA%3D%3D,"C23, C24",
+"Cables, connectors and power parts","STEMMA QT / Qwiic JST-SH 4-pin cable, 100 mm",2,1.37,CAD,2.74,Mouser.ca,https://www.mouser.ca/en/ProductDetail/Adafruit/4210?qs=PzGy0jfpSMuCfezrcTX9rQ%3D%3D,"C03, P01",
+"Cables, connectors and power parts","STEMMA QT / Qwiic JST-SH 4-pin cable, 200 mm",7,1.8,CAD,12.6,Mouser.ca,https://www.mouser.ca/en/ProductDetail/Adafruit/4401?qs=xZ%2FP%252Ba9zWqY3r4KXFT4Odg%3D%3D,"C02, C10, C11, C12, C13, C14, C22",
+"Cables, connectors and power parts","STEMMA QT / Qwiic JST-SH 4-pin cable, 300 mm",2,1.8,CAD,3.6,Mouser.ca,https://www.mouser.ca/en/ProductDetail/Adafruit/5384?qs=vvQtp7zwQdNfI%252BP%252B9KwkpQ%3D%3D,"C17, C18",
+"Cables, connectors and power parts","STEMMA QT / Qwiic JST-SH 4-pin cable, 400 mm",2,2.16,CAD,4.32,Mouser.ca,https://www.mouser.ca/en/ProductDetail/Adafruit/5385?qs=vvQtp7zwQdPpyJdjoQCGbw%3D%3D,"C04, C20",
+"Cables, connectors and power parts","Flexible Qwiic cable, 500 mm",1,3.96,CAD,3.96,Mouser.ca,https://www.mouser.ca/en/ProductDetail/SparkFun/PRT-17257?qs=DRkmTr78QASL%252BMpyviUnJw%3D%3D,C16 (pod),
+"Cables, connectors and power parts",Qwiic to Gravity cable 200 mm (SparkFun CAB-28768),2,1.8,CAD,3.6,Mouser.ca,https://www.mouser.ca/en/ProductDetail/SparkFun/CAB-28768?qs=CoAU%2FpHVZXwbSuyt%252Bexq5Q%3D%3D,"C15, C19",
+"Cables, connectors and power parts",JST GH 6-pin lead (Adafruit 5754),1,1.3,CAD,1.3,Newark Canada,https://canada.newark.com/search?st=adafruit%205754,C04 at the SEN66,
+"Cables, connectors and power parts","Pololu premium jumper wires M-F 6 in, 10-pack",2,4.07,CAD,8.14,RobotShop Canada,https://ca.robotshop.com/products/pololu-ribbon-cable-premium-jumper-wire-set-10-color-m-f-6-15-10x,"C05a (7, cut) and C05b (7)",
+"Cables, connectors and power parts","Pololu 0.1 in crimp housing 2x6, 5-pack (1914)",1,3.7,USD,5.11,Abra Electronics,https://abra-electronics.com/interconnects/connectors/connector-housing/1914-pololu-01-254mm-crimp-connector-housing-2x6-pin-5-pack-1914-pololu.html,C05b at the ADXL355 Pmod,
+"Cables, connectors and power parts",JST XH 5-pin side-entry header S5B-XH-A (J5),2,0.503,CAD,1.01,Newark Canada,https://canada.newark.com/search?st=S5B-XH-A,Bonnet J5,
+"Cables, connectors and power parts",JST XHP-5 housing,1,0.144,CAD,0.14,Mouser.ca,https://www.mouser.ca/en/ProductDetail/JST-Commercial/XHP-5?qs=QpmGXVUTftFWFYWMIpK8uw%3D%3D,C06,
+"Cables, connectors and power parts","JST XH pre-crimped lead 22 AWG, 305 mm",3,1.3,CAD,3.9,Mouser.ca,https://www.mouser.ca/en/ProductDetail/JST-Commercial/ASXHSXH22K305?qs=QpmGXVUTftGhmPXmq91YLw%3D%3D,C06 (cut in half),
+"Cables, connectors and power parts",Bourns MF-R250 PTC 2.5 A (F1),2,0.706,CAD,1.41,Mouser.ca,https://www.mouser.ca/en/ProductDetail/Bourns/MF-R250?qs=QW4jRO6c0NP%2FbGpYvrW3BA%3D%3D,Bonnet,
+"Cables, connectors and power parts",Bourns MF-R050 PTC 0.5 A (pod branch),2,0.576,CAD,1.15,Mouser.ca,https://www.mouser.ca/en/ProductDetail/Bourns/MF-R050?qs=A6omU7D3gEWzJRzbTsuTwA%3D%3D,Spliced into C16 red wire,
+"Cables, connectors and power parts",Panasonic EEU-FR1C471 470 uF 16 V (C1),2,0.994,CAD,1.99,Mouser.ca,https://www.mouser.ca/en/ProductDetail/Panasonic-Industry/EEU-FR1C471?qs=Uw8ySfEHS7KxXdGBPGtJqw%3D%3D,Bonnet,
+"Cables, connectors and power parts",2-pin 5.08 mm screw terminal (J1),2,0.5,CAD,1.0,BC Robotics,https://bc-robotics.com/shop/terminal-block-2-pin-5-08mm/,Bonnet,
+"Cables, connectors and power parts","Wire ferrules 0.34 mm2 (Phoenix AI 0,34-8 TQ)",4,0.576,CAD,2.3,Mouser.ca,https://www.mouser.ca/en/ProductDetail/Phoenix-Contact/3203066?qs=sGAEpiMZZMvlX3nhDDO4AErwvL75Tq86WJ1FHoe6zDQ%3D,C01 at J1,
+"Cables, connectors and power parts","22 AWG silicone wire, red + black",1,10.99,CAD,10.99,amazon.ca,https://www.amazon.ca/dp/B0DGV8KDJ5,"C01, C04P",
+"Cables, connectors and power parts","26 AWG silicone wire, 6 colours",1,18.39,CAD,18.39,amazon.ca,https://www.amazon.ca/dp/B089CZFDX2,"C02R, C06L/R, C21, P02-P04",
+"Cables, connectors and power parts",Solder-seal splice kit (26-24 and 22-18 AWG),1,9.99,CAD,9.99,amazon.ca,https://www.amazon.ca/dp/B09XDDBXF5,"C04/C04P GH splice, C16 PTC",
+"Cables, connectors and power parts","Heat-shrink assortment, 530 pcs",1,9.95,CAD,9.95,PiShop.ca,https://www.pishop.ca/product/heat-shrink-tube-assortment-kit-530-pieces/,All splices,
+"Cables, connectors and power parts","Cable ties 100 mm, 100-pack",1,0.95,CAD,0.95,BC Robotics,https://bc-robotics.com/shop/4-white-cable-ties-100-pack/,Trunk bundles,
+"Cables, connectors and power parts",Wire marker kit,1,11.26,CAD,11.26,amazon.ca,https://www.amazon.ca/dp/B08TM1TLV1,Cable IDs,
+Mechanical and consumables,"Brass M2.5 x 11 mm M/F standoffs, pack of 2",2,0.95,CAD,1.9,PiShop.ca,https://www.pishop.ca/product/brass-m2-5-standoffs-for-pi-hats-black-plated-pack-of-2/,Pi to bonnet,
+Mechanical and consumables,Brass M2.5 x 12 mm standoff set (4),1,1.95,CAD,1.95,PiShop.ca,https://www.pishop.ca/product/brass-m2-5-standoffs-for-pi-hats-pack-of-4/,Bonnet to P11,
+Mechanical and consumables,M2.5 stainless pan-head screw kit,1,29.58,CAD,29.58,amazon.ca,https://www.amazon.ca/dp/B0CLM8BFQX,Boards into printed bosses,
+Mechanical and consumables,M3 stainless pan-head screw kit,1,29.07,CAD,29.07,amazon.ca,https://www.amazon.ca/dp/B0CP7Z8SHG,"Mux, gas board, load cell",
+Mechanical and consumables,"Thermal tape 3M 8810, 80 x 80 mm (Adafruit 1468)",1,5.95,CAD,5.95,PiShop.ca,https://www.pishop.ca/product/heat-sink-thermal-tape-3m-8810-80mm-x-80mm/,TMP117 to the foot,
+Mechanical and consumables,"Loctite 454 gel, 3 g",1,14.46,CAD,14.46,Newark Canada,https://canada.newark.com/search?st=92B8319,ADXL355 to the foot,
+Mechanical and consumables,Disc magnet 9.52 x 3.17 mm N52 (K&J D62-N52),4,0.92,USD,5.08,K&J Magnetics,https://www.kjmagnetics.com/d62-n52-neodymium-disc-magnet,Foot pockets,
+Mechanical and consumables,"6061 plate 8 mm (foot C01) and round bar 50 mm (pan C02), or machining shop stock",1,,CAD,,generic,,,
+Mechanical and consumables,"M3 threaded rod A2, 1 m (cut 4 x 144 mm) + 4 M3 acorn nuts",1,,CAD,,generic,,,
+Mechanical and consumables,PTFE skived film 0.5 mm (light diffusers),1,,CAD,,generic,,,
+Mechanical and consumables,"IP67 acoustic membranes 8 mm (2), EPDM foam tape 1 mm, double-sided foam tape (mics, boost)",1,,CAD,,generic,,,
+Mechanical and consumables,"ASA filament 1 kg (P01-P07, P11) and PETG 1 kg (P08-P10, P12)",1,,CAD,,generic,,,

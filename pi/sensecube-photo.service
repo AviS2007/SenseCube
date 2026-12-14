@@ -1,0 +1,8 @@
+[Unit]
+Description=SenseCube camera snapshot
+
+[Service]
+Type=oneshot
+User=sensecube
+WorkingDirectory=/home/sensecube/sensecube
+ExecStart=/usr/bin/python3 /home/sensecube/sensecube/sensecube_photo.py

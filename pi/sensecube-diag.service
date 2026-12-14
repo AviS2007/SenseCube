@@ -1,0 +1,5 @@
+[Unit]
+Description=SenseCube boot report to /boot/firmware
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/sensecube-diag

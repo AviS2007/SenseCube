@@ -1,0 +1,19 @@
+# Python packages for the logger venv on the Pi (~/sensecube/venv, made with
+# --system-site-packages so the apt python3-* packages are visible too).
+# Pinned to what runs on the Pi on 2026-12-14.
+#   ~/sensecube/venv/bin/pip install -r requirements-pi.txt
+Adafruit-Blinka==10.4.0
+adafruit-extended-bus==1.0.2
+adafruit-circuitpython-as7341==1.2.27
+adafruit-circuitpython-bme680==3.7.16
+adafruit-circuitpython-bmp5xx==1.1.4
+adafruit-circuitpython-ltr390==1.1.25
+adafruit-circuitpython-mcp9600==2.0.10
+adafruit-circuitpython-sht4x==1.0.27
+adafruit-circuitpython-sths34pf80==1.0.2
+adafruit-circuitpython-tmp117==2.0.0
+adafruit-circuitpython-veml7700==2.2.2
+cedargrove-nau7802==2.1.4
+smbus2==0.4.3
+spidev==3.6
+rpi-lgpio==0.6

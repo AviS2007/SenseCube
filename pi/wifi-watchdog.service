@@ -1,0 +1,6 @@
+[Unit]
+Description=SenseCube Wi-Fi watchdog
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/wifi-watchdog.sh

@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+# never commit SSH keys
+*_ed25519
+*.pem
+# SD card backups hold the Wi-Fi password
+pi/sdcard_backup_*/
+# test photos from the Pi camera
+pi/cam_test*.jpg
+# Pi photos can show people; keep them out of git. CSV logs are tracked.
+pi_data/photos/
+pi_data/sync_log.txt

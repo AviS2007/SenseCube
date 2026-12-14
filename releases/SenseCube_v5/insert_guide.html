@@ -1,0 +1,171 @@
+<title>SenseCube v5 Insert Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: a bench sheet - size key on top, then one block per printed part, rows = one group of inserts */
+:root {
+  --bg: #f5f6f4; --panel: #ffffff; --fg: #1d2420; --muted: #5d6862; --line: #d9ddd9;
+  --m2: #c62f2f; --m25: #2a63c9; --m3: #1f9a4b; --brass: #a5822f;
+  --m2-soft: #fbe9e9; --m25-soft: #e7eefb; --m3-soft: #e5f5ea;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141816; --panel: #1c211e; --fg: #e6ebe7; --muted: #9aa59f; --line: #2e3531;
+  --m2: #ef6b6b; --m25: #6f9cf2; --m3: #4fc77a; --brass: #d3ae58;
+  --m2-soft: #3a2223; --m25-soft: #1f2a3e; --m3-soft: #1c3325; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #141816; --panel: #1c211e; --fg: #e6ebe7; --muted: #9aa59f; --line: #2e3531;
+  --m2: #ef6b6b; --m25: #6f9cf2; --m3: #4fc77a; --brass: #d3ae58;
+  --m2-soft: #3a2223; --m25-soft: #1f2a3e; --m3-soft: #1c3325; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 48px; }
+.wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: 1.9rem; font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 1.15rem; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.muted { color: var(--muted); }
+.lead { display: grid; gap: 8px; }
+.eyebrow { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+.key { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.size { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 6px; border-top: 4px solid var(--c); }
+.size .top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.size .name { font: 600 1.35rem/1 var(--display); color: var(--c); }
+.size .count { font: 600 1.35rem/1 var(--mono); font-variant-numeric: tabular-nums; }
+.size dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 0.85rem; }
+.size dt { color: var(--muted); } .size dd { margin: 0; font-family: var(--mono); font-size: 0.82rem; }
+.s-m2 { --c: var(--m2); --soft: var(--m2-soft); } .s-m25 { --c: var(--m25); --soft: var(--m25-soft); } .s-m3 { --c: var(--m3); --soft: var(--m3-soft); }
+
+.rules { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 10px; }
+.rules ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 6px; }
+
+.filter { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filter button { font: 500 0.85rem var(--body); border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.filter button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.filter button:focus-visible { outline: 2px solid var(--m25); outline-offset: 2px; }
+
+.parts { display: grid; gap: 16px; }
+.part { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.part header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.part header .tot { font: 500 0.82rem var(--mono); color: var(--muted); }
+.part .note { padding: 8px 16px 0; font-size: 0.85rem; color: var(--muted); }
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 640px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 0.9rem; }
+th { font: 500 0.72rem var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+tr:last-child td { border-bottom: none; }
+td.n { font: 600 0.95rem var(--mono); font-variant-numeric: tabular-nums; width: 3.2rem; }
+td.screw { font-family: var(--mono); font-size: 0.82rem; white-space: nowrap; }
+.chip { display: inline-block; font: 600 0.8rem/1 var(--mono); padding: 5px 8px; border-radius: 6px; color: var(--c); background: var(--soft); border: 1px solid var(--c); white-space: nowrap; }
+.dir { display: inline-flex; gap: 6px; align-items: center; }
+.dir b { font-weight: 600; }
+tr.hide { display: none; }
+.part.empty { display: none; }
+footer { font-size: 0.82rem; color: var(--muted); display: grid; gap: 4px; }
+@media (max-width: 720px) { .key { grid-template-columns: 1fr; } h1 { font-size: 1.5rem; } }
+</style>
+
+<div class="wrap">
+  <div class="lead">
+    <span class="eyebrow">SenseCube v5 · before mounting boards</span>
+    <h1>Heat-set insert map</h1>
+    <p class="muted">Every insert in the printed parts, which size, what it holds and which side you press it in from. The colours match the inserts in the SenseCube v5 Fusion model (component <em>H_Heat_set_inserts (colour = size)</em>), so you can turn each size on and off there to see exactly where they sit.</p>
+  </div>
+
+  <section class="key" aria-label="Insert sizes">
+    <div class="size s-m2"><div class="top"><span class="name">M2</span><span class="count">10</span></div>
+      <dl><dt>Part</dt><dd>your M2 inserts</dd><dt>Hole</dt><dd>Ø3.2 straight</dd><dt>Length</dt><dd>4.0 mm (assumed)</dd><dt>Colour</dt><dd>red</dd></dl></div>
+    <div class="size s-m25"><div class="top"><span class="name">M2.5</span><span class="count">50</span></div>
+      <dl><dt>Part</dt><dd>McMaster 94180A321</dd><dt>Hole</dt><dd>Ø3.86, tapered top half</dd><dt>Length</dt><dd>3.4 mm</dd><dt>Colour</dt><dd>blue</dd></dl></div>
+    <div class="size s-m3"><div class="top"><span class="name">M3</span><span class="count">14</span></div>
+      <dl><dt>Part</dt><dd>McMaster 94180A333</dd><dt>Hole</dt><dd>Ø4.70, tapered top half</dd><dt>Length</dt><dd>6.4 mm</dd><dt>Colour</dt><dd>green</dd></dl></div>
+  </section>
+
+  <section class="rules">
+    <h2>Before you start</h2>
+    <ol>
+      <li>Put every insert in before any board goes in. Several are pressed from the outside of a wall, which you can't reach once a board covers the inside.</li>
+      <li>The McMaster inserts are tapered: small end into the hole first. Push straight along the hole and stop when the top sits just below the surface (each hole is 0.2 mm deeper than the insert for this).</li>
+      <li>"Front" is the face with the camera window. "Rear" is the face with the USB-C port and thermocouple jack. Left and right are as you look at the front.</li>
+      <li>Holes through a floor (USB-C breakout in P03) go all the way through: press those with the part standing on a flat, heat-safe surface so the insert can't push out the bottom.</li>
+      <li>Screw lengths are suggestions from the model. M2.5 screw lengths you have on hand are still unknown, so check before ordering.</li>
+    </ol>
+  </section>
+
+  <div class="filter" role="group" aria-label="Show sizes">
+    <span class="eyebrow">Show</span>
+    <button type="button" id="f-all" data-f="all" aria-pressed="true">All 74</button>
+    <button type="button" id="f-m2" data-f="M2" aria-pressed="false">M2 only</button>
+    <button type="button" id="f-m25" data-f="M2.5" aria-pressed="false">M2.5 only</button>
+    <button type="button" id="f-m3" data-f="M3" aria-pressed="false">M3 only</button>
+  </div>
+
+  <section class="parts" id="parts"></section>
+
+  <footer>
+    <span>Counts are taken straight from the v5 design file (74 inserts). STLs: Downloads\SenseCube_v5\print_STL (P01, P03, P07 and P11 changed from v4). Positions as a list: Downloads\SenseCube_v5\inserts.json.</span>
+    <span>P09 pod lid, P12 strain-relief clamp and P13 stand-in foot have no inserts.</span>
+  </footer>
+</div>
+
+<script>
+const S = { 'M2': 's-m2', 'M2.5': 's-m25', 'M3': 's-m3' };
+const PARTS = [
+  { id: 'P01', name: 'Lower shell (nose bay)', rows: [
+    [4, 'M3', 'Foot screws (all four corners)', 'Underneath, into the bottom rim', 'M3×10 up through the foot'],
+    [2, 'M3', 'P02 screws (rear-left and front-right corners)', 'Above, into the top rim', 'M3×10 down from P02'],
+    [4, 'M2.5', 'BME688 board', 'Outside of the right wall', 'M2.5×5'],
+    [4, 'M2.5', 'SHT45 board', 'Outside of the left wall (rear)', 'M2.5×6'] ] },
+  { id: 'P07', name: 'Gas sensor bracket', rows: [
+    [2, 'M2.5', 'Bracket feet to the foot', 'Underneath each foot pad', 'M2.5×10 up through the foot'],
+    [4, 'M2.5', 'DFRobot SEN0473 adapter board (probe points to the front)', 'Front end of each of the four standoffs', 'M2.5×6 from the probe side'] ] },
+  { id: 'P02', name: 'Taste bay', rows: [
+    [2, 'M3', 'P03 screws (rear-right and front-left corners)', 'Above, into the top rim', 'M3×10 down from P03'],
+    [4, 'M2.5', 'BMP580 board', 'Outside of the left wall', 'M2.5×5'],
+    [4, 'M2.5', 'MLX90393 board', 'Outside of the right wall', 'M2.5×5'] ] },
+  { id: 'P03', name: 'Upper shell (brain bay, bezel included)', rows: [
+    [2, 'M3', 'Lid screws (rear-left and front-right corners)', 'Above, into the top rim', 'M3×10 down from the lid'],
+    [4, 'M2.5', 'Raspberry Pi Zero 2 W', 'Above, into the floor bosses', 'none: the 11 mm standoffs thread in'],
+    [2, 'M2.5', 'USB-C breakout', 'Above, through the floor (flat surface under it)', 'M2.5×5'],
+    [4, 'M2.5', 'STHS34PF80 board', 'Outside of the front face, below the window', 'M2.5×6'],
+    [2, 'M2.5', 'MCP9601 board', 'Outside of the rear wall', 'M2.5×6'],
+    [4, 'M2', 'I2S microphones (two each side)', 'Outside of the left and right walls, beside the mic holes', 'M2×6 through the mic board'] ] },
+  { id: 'P11', name: 'Mux bracket', rows: [
+    [2, 'M2.5', 'I2C mux (Adafruit 5626 PCA9548)', 'Above, into the two bosses at the input end (the header end sits on two printed pegs, no inserts)', 'M2.5×5'] ] },
+  { id: 'P05', name: 'Eye cradle', note: 'Prints front face down. The thinnest wall in the design is round the two lower camera inserts, so press those slowly.', rows: [
+    [4, 'M2', 'Camera Module 3 Wide', 'Front face of the plate', 'M2×6'],
+    [4, 'M2.5', 'MLX90640 thermal camera', 'Front face of the plate', 'M2.5×5'],
+    [2, 'M2', 'Pivot screws (cradle to side walls)', 'Outer end of each side ear', 'M2×8 through the P03 side wall'] ] },
+  { id: 'P06', name: 'Lid', rows: [
+    [6, 'M2.5', 'AS7341, VEML7700, LTR390 (two each)', 'Inside of the lid, into the bosses', 'M2.5×5'] ] },
+  { id: 'P08', name: 'Skin pod housing', rows: [
+    [4, 'M2.5', 'NAU7802 load-cell board', 'Above, into the floor bosses', 'M2.5×5'] ] },
+  { id: 'P10', name: 'Probe rack (beaker)', rows: [
+    [4, 'M3', 'Set screws that hold each probe', 'Front face pads', 'M3×10'] ] },
+];
+const host = document.getElementById('parts');
+for (const p of PARTS) {
+  const tot = p.rows.reduce((a, r) => a + r[0], 0);
+  const sec = document.createElement('article');
+  sec.className = 'part';
+  sec.innerHTML = `<header><h3>${p.id} · ${p.name}</h3><span class="tot">${tot} insert${tot > 1 ? 's' : ''}</span></header>` +
+    (p.note ? `<p class="note">${p.note}</p>` : '') +
+    `<div class="tbl"><table><thead><tr><th>Qty</th><th>Size</th><th>Holds</th><th>Press in from</th><th>Screw</th></tr></thead><tbody>` +
+    p.rows.map(r => `<tr data-size="${r[1]}"><td class="n">${r[0]}</td><td><span class="chip ${S[r[1]]}">${r[1]}</span></td><td>${r[2]}</td><td>${r[3]}</td><td class="screw">${r[4]}</td></tr>`).join('') +
+    `</tbody></table></div>`;
+  host.appendChild(sec);
+}
+const btns = [...document.querySelectorAll('.filter button')];
+function show(f) {
+  btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
+  document.querySelectorAll('.part').forEach(sec => {
+    let any = false;
+    sec.querySelectorAll('tbody tr').forEach(tr => { const on = f === 'all' || tr.dataset.size === f; tr.classList.toggle('hide', !on); any = any || on; });
+    sec.classList.toggle('empty', !any);
+  });
+}
+btns.forEach(b => b.addEventListener('click', () => show(b.dataset.f)));
+</script>

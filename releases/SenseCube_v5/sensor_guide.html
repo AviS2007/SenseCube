@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SenseCube Sensor Assembly</title>
+<style>
+:root{
+  --bg:#f7f6f3; --panel:#ffffff; --ink:#1d1d1b; --muted:#5f5e58; --line:#e2e0d8;
+  --accent:#2f5d8a; --accent-soft:#e6eef6; --warn:#8a4b12; --warn-soft:#fbefe2;
+  --ok:#2d6a3e; --ok-soft:#e5f2e8; --chip:#efede6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#161615; --panel:#1f1f1d; --ink:#ecebe6; --muted:#a6a49b; --line:#33322e;
+    --accent:#8db6df; --accent-soft:#1f2c3a; --warn:#f0b27a; --warn-soft:#3a2a1b;
+    --ok:#8fcf9f; --ok-soft:#1d3024; --chip:#2a2a27;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#161615; --panel:#1f1f1d; --ink:#ecebe6; --muted:#a6a49b; --line:#33322e;
+  --accent:#8db6df; --accent-soft:#1f2c3a; --warn:#f0b27a; --warn-soft:#3a2a1b;
+  --ok:#8fcf9f; --ok-soft:#1d3024; --chip:#2a2a27;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:920px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:26px;line-height:1.2;margin:0 0 6px}
+h2{font-size:19px;margin:40px 0 4px;padding-top:8px}
+h3{font-size:16px;margin:0}
+p{margin:6px 0}
+.lede{color:var(--muted);margin:0 0 18px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 8px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2;border-bottom:1px solid var(--line)}
+nav.toc a{font-size:13px;text-decoration:none;color:var(--ink);background:var(--chip);padding:4px 10px;border-radius:999px;white-space:nowrap}
+nav.toc a:hover{background:var(--accent-soft)}
+.progress{font-size:13px;color:var(--muted);margin-left:auto;align-self:center}
+.bayline{color:var(--muted);font-size:14px;margin:0 0 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.card.done{opacity:.6}
+.card header{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.card header .t{flex:1;min-width:0}
+.card .pn{color:var(--muted);font-size:13px}
+.card label.tick{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.card input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+dl{display:grid;grid-template-columns:120px 1fr;gap:4px 14px;margin:0}
+dt{color:var(--muted);font-size:13px;padding-top:1px}
+dd{margin:0}
+.addr{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(--chip);padding:1px 6px;border-radius:4px}
+.note{background:var(--warn-soft);color:var(--ink);border-left:3px solid var(--warn);padding:8px 12px;border-radius:6px;margin:10px 0 0;font-size:14px}
+.note b{color:var(--warn)}
+.good{background:var(--ok-soft);border-left:3px solid var(--ok);padding:8px 12px;border-radius:6px;margin:10px 0 0;font-size:14px}
+ol.steps{margin:6px 0 0;padding-left:20px}
+ol.steps li{margin:3px 0}
+.tbl{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+svg text{font-family:system-ui,sans-serif}
+.muxfig{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0}
+.muxfig svg{width:100%;height:auto;display:block}
+footer{margin-top:40px;color:var(--muted);font-size:13px}
+@media (max-width:560px){
+  dl{grid-template-columns:1fr}
+  dt{padding-top:6px}
+  h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>SenseCube sensor-by-sensor assembly</h1>
+<p class="lede">For the v5 parts in <span class="addr">Downloads\SenseCube_v5\print_STL</span>. Follow the bays in order. Each bay closes before the next one goes on. Every card gives where the board goes, which way it faces, how it is held, what it plugs into, and the address to check. Tick a card when it is done; the ticks are saved in this browser only.</p>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#prep">Bench prep</a><a href="#foot">Foot</a><a href="#nose">Nose bay</a><a href="#taste">Taste bay</a><a href="#brain">Brain bay</a><a href="#face">Face and eye</a><a href="#lid">Lid</a><a href="#pod">Skin pod</a><a href="#checks">Bring-up</a>
+  <span class="progress" id="prog"></span>
+</nav>
+
+<section id="prep">
+<h2>0 · Bench prep</h2>
+<p class="bayline">Do all of this before anything goes in the case. Several of these settings can't be reached once the board is mounted.</p>
+
+<div class="card" data-k="prep-mux">
+<header><div class="t"><h3>I2C mux: Adafruit 5626 (PCA9548, STEMMA QT)</h3><div class="pn">Replaces the SparkFun mux in the v3 docs. Needs the new P11 print.</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<ol class="steps">
+<li>Slide the Vlogic switch to <b>Vin</b> (not 3V). The mux is fed 3.3 V; on 3V its regulator would drop the channel voltage.</li>
+<li>Leave the address jumpers on the back alone (0x70).</li>
+<li>Lid-chain lead: cut a 200 mm Qwiic cable, keeping the plug end. Push the bare wires into the 5-pin header holes <b>from the top</b> and solder them underneath: red → V+, black → GND, yellow → SCL, blue → SDA. Trim flush underneath. The board sits only 3 mm above P11.</li>
+<li>Reset wire: push the 26 AWG wire from the bonnet's GPIO17 point <b>up from underneath</b> into the RST hole and solder it on top.</li>
+<li>Check the pin labels printed next to the header before soldering. From the input end of the board, the order should be V+, GND, SCL, SDA, RST.</li>
+</ol>
+<div class="note"><b>Pull-ups change with this mux.</b> It has fixed 10 k pull-ups on both sides and none on the channel ports. There is no JP4 to cut, so skip that step from the v3 list. Still cut the MLX90640 and Qwiic Scale pull-up jumpers: the mux's 10 k covers them, and keeping them would put about 5 mA on the bus.</div>
+</div>
+
+<div class="card" data-k="prep-other">
+<header><div class="t"><h3>Other bench settings</h3><div class="pn">From the v3 plan, still valid</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<ol class="steps">
+<li>Each EZO circuit: put it in I2C mode at its default address (DO 0x61, pH 0x63, EC 0x64, RTD 0x66), one card at a time. An EZO left in UART mode jams the whole taste channel.</li>
+<li>C4001 radar: set the switches on its back to I2C.</li>
+<li>DFRobot SEN0473 gas board: set its interface switch to I2C. Leave the address at 0x74.</li>
+<li>Cut the power-LED jumper on the LTR390, VEML7700 and AS7341. Their LEDs sit about 10 mm from the light sensors.</li>
+<li>Bonnet: build the separate 3.3 V sensor rail and the lead stubs (wiring spec §3). Check 5.0–5.2 V at the screw terminal and at least 3.20 V on the sensor rail before fitting anything.</li>
+</ol>
+</div>
+</section>
+
+<section id="foot">
+<h2>1 · Foot (P13 stand-in or machined foot)</h2>
+<p class="bayline">The foot carries the two contact sensors and the gas-bracket legs.</p>
+
+<div class="card" data-k="adxl">
+<header><div class="t"><h3>ADXL355 accelerometer</h3><div class="pn">EVAL-ADXL355-PMDZ</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<dl>
+<dt>Where</dt><dd>On its marked pad on the foot's top face.</dd>
+<dt>Held by</dt><dd>A thin bead of Loctite 454 under the board; hold 60 s.</dd>
+<dt>Connects</dt><dd>The 2×6 Pmod housing on the SPI lead (pin 1 marked). Its other end has male pins and stays loose until the brain bay.</dd>
+<dt>Check</dt><dd>Later, at bring-up: ID registers read 0xAD, 0x1D, 0xED.</dd>
+</dl>
+<div class="note"><b>Permanent.</b> On the printed stand-in foot, the glue (and the glue on the magnets) can't be undone. Glue only once you're happy with the stand-in.</div>
+</div>
+
+<div class="card" data-k="tmp117">
+<header><div class="t"><h3>TMP117 contact temperature</h3><div class="pn">Adafruit 4821</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<dl>
+<dt>Where</dt><dd>Flat on the foot, centred between the two gas-bracket legs, chip side up.</dd>
+<dt>Held by</dt><dd>A square of 3M 8810 thermal tape (0.25 mm). No screws.</dd>
+<dt>Connects</dt><dd>Right port: the foot trunk from <b>mux ch6</b> (it comes down through the nose bay later; leave it loose). Left port: the Qwiic-to-Gravity cable to the gas sensor.</dd>
+<dt>Address</dt><dd><span class="addr">0x48</span> on ch6</dd>
+</dl>
+</div>
+</section>
+
+<section id="nose">
+<h2>2 · Nose bay (P01 lower shell)</h2>
+<p class="bayline">Press all of P01's inserts first (see the insert guide). The air sensors sit near the louvres; the trunks pass up through the roof.</p>
+
+<div class="card" data-k="gas">
+<header><div class="t"><h3>Gas sensor on P07</h3><div class="pn">DFRobot SEN0473 (adapter board + H2 probe)</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<dl>
+<dt>Where</dt><dd>Standing upright on P07 in the front half of the bay. The probe points <b>forward at the front louvres</b>.</dd>
+<dt>Held by</dt><dd>Board: 4× M2.5×6 from the probe side into the four P07 standoffs (inserts pressed into the front end of each standoff). Bracket: 2× M2.5×10 up through the foot into the inserts under its feet.</dd>
+<dt>Connects</dt><dd>Gravity socket on the side of the board ← the Qwiic-to-Gravity cable from the TMP117's left port. Plug it in before you screw P07 down. It enters from the side, so it's hard to reach afterwards.</dd>
+<dt>Address</dt><dd><span class="addr">0x74</span> on ch6</dd>
+</dl>
+<div class="note"><b>Use the v5 P07.</b> The v4 print can't clear the probe and Gravity socket. The foot-pad inserts have thin walls (about 0.8 mm toward the TMP117), so press them slowly with the iron at its lowest setting that still sinks them.</div>
+</div>
+
+<div class="card" data-k="sen66">
+<header><div class="t"><h3>SEN66 (PM, RH, T, VOC, NOx, CO2)</h3><div class="pn">Sensirion</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<dl>
+<dt>Where</dt><dd>Rear of the bay on the floor ledge between the two side rails. Inlet and outlet press against the rear-wall louvres through the two 1 mm foam gaskets.</dd>
+<dt>Held by</dt><dd>Nothing clamps it. Put a strip of double-sided foam tape under it, away from the inlet and outlet, so it can't slide off the gaskets.</dd>
+<dt>Connects</dt><dd>SparkFun CAB-23353 (JST GH 6-pin to male pins) in the SEN66's socket. Cut the pins off and splice in the right-rear corner of the nose bay: pin 1 VDD → red of the bonnet's 3.3 V power pair; pin 2 GND → black of that pair + the Qwiic cable's black; pin 3 SDA → Qwiic blue; pin 4 SCL → Qwiic yellow; insulate pins 5 and 6 separately. Find pin 1 by the plug's marking and check each wire with a meter, because the colours aren't standard. The Qwiic plug goes to the MCP9601's left port in the brain bay (software I2C bus). The Qwiic cable and the power pair both come down the rear-left drop.</dd>
+<dt>Address</dt><dd><span class="addr">0x6B</span> on bus 3 (software I2C)</dd>
+</dl>
+</div>
+
+<div class="card" data-k="bme688">
+<header><div class="t"><h3>BME688 gas / RH / T / pressure</h3><div class="pn">Adafruit 5046</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<dl>
+<dt>Where</dt><dd>Right wall, front, standing 2.2 mm off the wall on bosses, components <b>facing into the bay</b>.</dd>
+<dt>Held by</dt><dd>4× M2.5×5 into inserts pressed from outside the right wall.</dd>
+<dt>Connects</dt><dd>Front port ← the nose trunk from <b>mux ch1</b>. Rear port ← the SHT45 pigtail.</dd>
+<dt>Address</dt><dd><span class="addr">0x77</span> on ch1</dd>
+</dl>
+</div>
+
+<div class="card" data-k="sht45">
+<header><div class="t"><h3>SHT45 reference RH / T</h3><div class="pn">Adafruit 5665</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<dl>
+<dt>Where</dt><dd>Left wall, rear, components <b>facing the wall</b> (sensor toward the louvres).</dd>
+<dt>Held by</dt><dd>4× M2.5×6 into inserts pressed from outside the left wall.</dd>
+<dt>Prep</dt><dd>Solder the pigtail (a Qwiic cable cut, plug end kept) to the VIN, GND, SCL, SDA pads before mounting. A plug can't fit between the board and the wall.</dd>
+<dt>Connects</dt><dd>Pigtail plug → the BME688's rear port.</dd>
+<dt>Address</dt><dd><span class="addr">0x44</span> on ch1</dd>
+</dl>
+<div class="note"><b>v4 P01 only:</b> the upper rear boss touches the board's LED. Cut a small notch in that boss with a knife. The v5 P01 already has the relief.</div>
+</div>
+
+<div class="good">Close the nose bay: set P01 on the foot with the SPI lead, the foot trunk and the SEN66 drop passing up through the roof. Fit 4× M3×10 up through the foot. Their plug ends stay free above P01.</div>
+</section>
+
+<section id="taste">
+<h2>3 · Taste bay (P02)</h2>
+<p class="bayline">Four Atlas cards in the comb, plus two side-slot sensors on the walls.</p>
+
+<div class="card" data-k="ezo">
+<header><div class="t"><h3>Atlas EZO cards ×4 (DO, pH, EC, RTD)</h3><div class="pn">ISCCB-2 isolated carriers (RTD on SCCB)</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<dl>
+<dt>Where</dt><dd>Upright in the comb, SMA jack out through the rear wall. From left to right: DO, pH, EC, RTD.</dd>
+<dt>Held by</dt><dd>The comb slots. Tilt each card so its SMA jack enters the wall hole first, then rotate it down into the slot. The SMA nut on the outside locks it.</dd>
+<dt>Connects</dt><dd>Each carrier header gets a soldered 4-wire drop: VCC, GND, TX = SDA, RX = SCL; leave OFF open. The four drops join at the taste splice in its pocket, and the trunk from the splice goes up to <b>mux ch7</b>.</dd>
+<dt>Address</dt><dd>DO <span class="addr">0x61</span>, pH <span class="addr">0x63</span>, EC <span class="addr">0x64</span>, RTD <span class="addr">0x66</span> on ch7</dd>
+</dl>
+<div class="note"><b>Check the ch7 pull-ups.</b> With power off, measure the resistance from SDA to red at the splice. If the carriers add none (you'll read only the mux's 10 k once it's connected), solder 4.7 k from SDA to red and from SCL to red at the splice. The 400 mm trunk plus four cards is too slow on 10 k alone.</div>
+</div>
+
+<div class="card" data-k="bmp580">
+<header><div class="t"><h3>BMP580 barometer</h3><div class="pn">Adafruit 6411</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<dl>
+<dt>Where</dt><dd>Left side slot, on the left wall, components facing into the chamber.</dd>
+<dt>Held by</dt><dd>4× M2.5×5 into inserts pressed from outside the left wall.</dd>
+<dt>Connects</dt><dd>Front port ← the cable from <b>mux ch0</b>. Rear port → a cable over the cards to the MLX90393.</dd>
+<dt>Address</dt><dd><span class="addr">0x47</span> on ch0</dd>
+</dl>
+</div>
+
+<div class="card" data-k="mlx90393">
+<header><div class="t"><h3>MLX90393 magnetometer</h3><div class="pn">Adafruit 4022 (STEMMA QT version)</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<dl>
+<dt>Where</dt><dd>Right side slot, on the right wall.</dd>
+<dt>Held by</dt><dd>4× M2.5×5 into inserts pressed from outside the right wall.</dd>
+<dt>Connects</dt><dd>Rear port ← the cable from the BMP580 (over the cards).</dd>
+<dt>Address</dt><dd><span class="addr">0x18</span> on ch0</dd>
+</dl>
+<div class="note"><b>Confirm the version.</b> The bosses are for the 25.4 × 17.8 mm STEMMA QT board with four corner holes. The older breakout has a different hole pattern.</div>
+</div>
+
+<div class="good">Close the taste bay: set P02 on P01, passing the SPI lead, the foot trunk, the nose trunk, the SEN66 drop and the ch7 taste trunk up through the floor holes. Fit 2× M3×10 down into P01. Tie each probe lead to its post outside.</div>
+</section>
+
+<section id="brain">
+<h2>4 · Brain bay (P03)</h2>
+<p class="bayline">The Pi stack, the mux and the rear-wall boards. Every channel trunk from below plugs into the mux here.</p>
+
+<div class="card" data-k="pistack">
+<header><div class="t"><h3>Pi stack and mux bracket (P11)</h3><div class="pn">Pi Zero 2 W + Perma-Proto Bonnet Mini + P11</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<ol class="steps">
+<li>Thread the four 11 mm M/F standoffs into P03's floor inserts. Lay the Pi on them, then fit the bonnet on its header.</li>
+<li>Thread the four 12 mm M/F standoffs through the bonnet holes into the 11 mm ones.</li>
+<li>Lay the <b>v5 P11</b> on top and screw it to the 12 mm standoffs with M2.5 screws.</li>
+<li>Bring the reset wire up the left wall before you fit the mux. It runs under the mux board, at plate height, to the RST hole.</li>
+</ol>
+</div>
+
+<div class="card" data-k="mux">
+<header><div class="t"><h3>I2C mux on P11</h3><div class="pn">Adafruit 5626</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<dl>
+<dt>Where</dt><dd>Centred on P11, parts side up. The <b>input port faces the left wall</b> and the header end points right.</dd>
+<dt>Held by</dt><dd>Input end: 2× M2.5×5 through the plated holes into P11's inserts. Header end: the two small holes drop over P11's printed pegs, with no screws. A screw head there would sit on the V+ and RST pads.</dd>
+<dt>Connects</dt><dd>Input port ← the bonnet I2C lead (comes up the left wall). Header → lid-chain lead (up to the LTR390) and the reset wire. The channel ports are listed below.</dd>
+<dt>Address</dt><dd><span class="addr">0x70</span> on bus 1</dd>
+</dl>
+<div class="muxfig">
+<svg viewBox="0 0 640 300" role="img" aria-label="Top view of the mux: ch0 to ch3 along the front edge left to right, ch7 to ch4 along the rear edge left to right, input port on the left end, header on the right end">
+  <text x="320" y="20" text-anchor="middle" font-size="13" fill="var(--muted)">REAR (toward the MCP9601 / skin-pod pass)</text>
+  <text x="320" y="292" text-anchor="middle" font-size="13" fill="var(--muted)">FRONT (toward the face)</text>
+  <rect x="120" y="70" width="400" height="160" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+  <circle cx="145" cy="205" r="9" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="145" cy="95" r="9" fill="none" stroke="var(--ink)" stroke-width="2"/>
+  <text x="160" y="152" font-size="11" fill="var(--muted)">M2.5 ×2</text>
+  <circle cx="495" cy="205" r="6" fill="var(--ink)"/><circle cx="495" cy="95" r="6" fill="var(--ink)"/>
+  <text x="455" y="250" font-size="11" fill="var(--muted)">pegs</text>
+  <rect x="96" y="128" width="40" height="44" rx="3" fill="var(--panel)" stroke="var(--ink)"/>
+  <text x="90" y="155" text-anchor="end" font-size="13" fill="var(--ink)">IN ←</text>
+  <g font-size="13" fill="var(--ink)" text-anchor="middle">
+    <rect x="178" y="200" width="56" height="44" rx="3" fill="var(--panel)" stroke="var(--ink)"/><text x="206" y="268">ch0</text>
+    <rect x="254" y="200" width="56" height="44" rx="3" fill="var(--panel)" stroke="var(--ink)"/><text x="282" y="268">ch1</text>
+    <rect x="330" y="200" width="56" height="44" rx="3" fill="var(--panel)" stroke="var(--ink)"/><text x="358" y="268">ch2</text>
+    <rect x="406" y="200" width="56" height="44" rx="3" fill="var(--panel)" stroke="var(--ink)"/><text x="434" y="268">ch3</text>
+    <rect x="178" y="56" width="56" height="44" rx="3" fill="var(--panel)" stroke="var(--ink)"/><text x="206" y="46">ch7</text>
+    <rect x="254" y="56" width="56" height="44" rx="3" fill="var(--panel)" stroke="var(--ink)"/><text x="282" y="46">ch6</text>
+    <rect x="330" y="56" width="56" height="44" rx="3" fill="var(--panel)" stroke="var(--ink)"/><text x="358" y="46">ch5</text>
+    <rect x="406" y="56" width="56" height="44" rx="3" fill="var(--panel)" stroke="var(--ink)"/><text x="434" y="46">ch4</text>
+  </g>
+  <rect x="404" y="135" width="58" height="30" rx="3" fill="var(--chip)" stroke="var(--muted)"/><text x="433" y="155" text-anchor="middle" font-size="11" fill="var(--ink)">Vin | 3V</text>
+  <g fill="var(--warn)"><circle cx="508" cy="190" r="4"/><circle cx="508" cy="170" r="4"/><circle cx="508" cy="150" r="4"/><circle cx="508" cy="130" r="4"/><circle cx="508" cy="110" r="4"/></g>
+  <g font-size="11" fill="var(--ink)"><text x="530" y="194">V+</text><text x="530" y="174">GND</text><text x="530" y="154">SCL</text><text x="530" y="134">SDA</text><text x="530" y="114">RST</text></g>
+</svg>
+</div>
+<div class="tbl"><table>
+<thead><tr><th>Port</th><th>Edge</th><th>Goes to</th><th>Addresses</th></tr></thead>
+<tbody>
+<tr><td>ch0</td><td>front, 1st from left</td><td>BMP580 (taste bay left slot) → MLX90393</td><td><span class="addr">0x47 0x18</span></td></tr>
+<tr><td>ch1</td><td>front, 2nd</td><td>Nose trunk → BME688 → SHT45</td><td><span class="addr">0x77 0x44</span></td></tr>
+<tr><td>ch2</td><td>front, 3rd</td><td>MLX90640 pigtail (eye)</td><td><span class="addr">0x33</span></td></tr>
+<tr><td>ch3</td><td>front, 4th</td><td>C4001 radar (Qwiic-to-Gravity)</td><td><span class="addr">0x2A</span></td></tr>
+<tr><td>ch4</td><td>rear, 1st from right</td><td>Skin pod (through P12)</td><td><span class="addr">0x2A 0x48</span></td></tr>
+<tr><td>ch5</td><td>rear, 2nd from right</td><td>STHS34PF80 pigtail</td><td><span class="addr">0x5A</span></td></tr>
+<tr><td>ch6</td><td>rear, 3rd from right</td><td>Foot trunk → TMP117 → gas sensor</td><td><span class="addr">0x48 0x74</span></td></tr>
+<tr><td>ch7</td><td>rear, 1st from left</td><td>Taste trunk → 4 EZO cards</td><td><span class="addr">0x61 0x63 0x64 0x66</span></td></tr>
+<tr><td>Header</td><td>right end</td><td>Lid chain: LTR390 → VEML7700 → AS7341</td><td><span class="addr">0x53 0x10 0x39</span> (bus 1)</td></tr>
+</tbody></table></div>
+<p>The channel order follows the board's printed labels and its Eagle file. Read the label on each port as you plug in; it's quicker than counting.</p>
+</div>
+
+<div class="card" data-k="usb">
+<header><div class="t"><h3>USB-C power input</h3><div class="pn">Adafruit 4090</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<dl>
+<dt>Where</dt><dd>Rear of the floor, socket through the rear wall.</dd>
+<dt>Held by</dt><dd>2× M2.5×5 into the two floor inserts. Those inserts go through a thin boss plus the floor, so press them with P03 on a flat surface.</dd>
+<dt>Connects</dt><dd>VBUS / GND pads → red/black 22 AWG pair, ferruled, into the bonnet's 5 V screw terminal. Tug-test it.</dd>
+</dl>
+<div class="note"><b>Never</b> plug anything into the Pi's own micro-USB power port: the bonnet back-feeds it. Put a label over it.</div>
+</div>
+
+<div class="card" data-k="mcp9601">
+<header><div class="t"><h3>MCP9601 thermocouple amplifier + type-K jack</h3><div class="pn">Adafruit 5165, Omega mini jack</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<dl>
+<dt>Where</dt><dd>Upright on the rear wall above the type-K jack, terminal block at the bottom with its entries facing down.</dd>
+<dt>Held by</dt><dd>2× M2.5×6 into inserts pressed from outside the rear wall.</dd>
+<dt>Prep</dt><dd>Wire the jack to the terminal block first (yellow +, red −), then screw the board up.</dd>
+<dt>Connects</dt><dd>Right port ← the bonnet's software-I2C lead (GPIO23/24). Left port → the SEN66 lead down the rear-left drop.</dd>
+<dt>Address</dt><dd><span class="addr">0x67</span> on bus 3</dd>
+</dl>
+</div>
+
+<div class="card" data-k="mics">
+<header><div class="t"><h3>I2S microphones ×2</h3><div class="pn">Adafruit 3421 (SPH0645)</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<dl>
+<dt>Where</dt><dd>On the raised seats inside the left and right walls, mic port <b>facing the wall</b>, centred over the sound holes.</dd>
+<dt>Held by</dt><dd>2× M2×6 per mic, from inside through the board into M2 inserts pressed from outside each wall.</dd>
+<dt>Prep</dt><dd>Left mic: SEL to GND. Right mic: SEL to 3V. Solder the 5-wire branch from the I2S split (3V, GND, BCLK, LRCL, DOUT) to each board's pads.</dd>
+<dt>Order</dt><dd>Lay the 8 mm acoustic membrane in the shallow round recess in the seat face first, then screw the mic board down over it. The board clamps it in place.</dd>
+</dl>
+<div class="note"><b>Measure before pressing the inserts.</b> The seat holes are 11.7 mm apart, measured from a product photo. Check that against your boards with calipers, centre to centre. If yours differ by more than about 0.3 mm, tell me before pressing the M2 inserts.</div>
+</div>
+
+<div class="good">Plug the brain bay: the bonnet I2C lead into the mux input, then each channel trunk into its port (table above). Mate the seven SPI pairs at the join on the floor, sleeve them and tape the join down. Fit the I2S plug into the bonnet's front socket. Set P03 on P02 and fit 2× M3×10.</div>
+</section>
+
+<section id="face">
+<h2>5 · Face and eye (front of P03, P05 cradle)</h2>
+
+<div class="card" data-k="sths">
+<header><div class="t"><h3>STHS34PF80 IR presence</h3><div class="pn">Adafruit 6426</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<dl>
+<dt>Where</dt><dd>Behind the small round window in the front face, below the eye opening and left of centre. The board is flipped: chip toward the window, header pads at the top.</dd>
+<dt>Held by</dt><dd>4× M2.5×6 into inserts pressed from outside the front face.</dd>
+<dt>Prep</dt><dd>Solder the pigtail (a Qwiic cable cut, plug end kept) to its pads before mounting.</dd>
+<dt>Connects</dt><dd>Pigtail runs along the front-left corner and back along the left wall to <b>mux ch5</b>.</dd>
+<dt>Address</dt><dd><span class="addr">0x5A</span> on ch5</dd>
+</dl>
+<div class="note"><b>v4 P03 only:</b> the boss touches the board's LED. Cut a small notch in it with a knife. The v5 P03 has the relief.</div>
+</div>
+
+<div class="card" data-k="radar">
+<header><div class="t"><h3>C4001 mmWave radar</h3><div class="pn">DFRobot SEN0610</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<dl>
+<dt>Where</dt><dd>Behind the solid radome in the front face, below the eye opening and right of centre, antenna facing forward.</dd>
+<dt>Held by</dt><dd>Slides down into the two printed guide slots on the P03 floor. No screws.</dd>
+<dt>Connects</dt><dd>Gravity socket on its back ← the Qwiic-to-Gravity cable from <b>mux ch3</b>.</dd>
+<dt>Address</dt><dd><span class="addr">0x2A</span> on ch3</dd>
+</dl>
+</div>
+
+<div class="card" data-k="cam">
+<header><div class="t"><h3>Camera Module 3 Wide</h3><div class="pn">Raspberry Pi</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<dl>
+<dt>Where</dt><dd>On the P05 eye cradle, right-hand position, lens forward.</dd>
+<dt>Held by</dt><dd>4× M2×6 into inserts in the cradle's front face.</dd>
+<dt>Connects</dt><dd>22-to-15 pin camera ribbon to the Pi's camera socket, routed up the right wall and behind the radar. Fold the excess as one S-fold on the right wall.</dd>
+<dt>Check</dt><dd><span class="addr">rpicam-hello --list-cameras</span> lists imx708_wide</dd>
+</dl>
+<div class="note"><b>Thin wall.</b> The two lower camera inserts have the thinnest walls in the design (about 0.8 mm). Press them slowly, iron at its lowest setting that still sinks them.</div>
+</div>
+
+<div class="card" data-k="mlx90640">
+<header><div class="t"><h3>MLX90640 thermal camera</h3><div class="pn">SparkFun SEN-14843 (110°)</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<dl>
+<dt>Where</dt><dd>On P05 beside the camera, lens forward.</dd>
+<dt>Held by</dt><dd>4× M2.5×5 into inserts in the cradle's front face.</dd>
+<dt>Prep</dt><dd>Cut its I2C pull-up jumper. Solder the pigtail to its 0.1 in pads.</dd>
+<dt>Connects</dt><dd>Pigtail → <b>mux ch2</b>.</dd>
+<dt>Address</dt><dd><span class="addr">0x33</span> on ch2</dd>
+</dl>
+</div>
+
+<div class="good">Hang P05 on its two M2×8 pivot screws through the side walls. The bezel is printed as part of P03, so there's no separate face part to fit.</div>
+</section>
+
+<section id="lid">
+<h2>6 · Lid (P06)</h2>
+
+<div class="card" data-k="light">
+<header><div class="t"><h3>Light sensors: LTR390 (UV), VEML7700 (lux), AS7341 (spectral)</h3><div class="pn">Adafruit 4831, 4162, 4698</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<dl>
+<dt>Where</dt><dd>Inside the lid, under the three PTFE diffusers, sensors facing up.</dd>
+<dt>Held by</dt><dd>2× M2.5×5 each into inserts in the lid's bosses.</dd>
+<dt>Prep</dt><dd>Cut the power-LED jumper on all three.</dd>
+<dt>Connects</dt><dd>Chain: lid-chain lead from the mux header → LTR390 → short cable along the front → VEML7700 → short cable along the rear → AS7341. Coil the lid-chain lead as a service loop so the lid lifts off.</dd>
+<dt>Address</dt><dd>LTR390 <span class="addr">0x53</span>, VEML7700 <span class="addr">0x10</span>, AS7341 <span class="addr">0x39</span> on bus 1 (main, always visible)</dd>
+</dl>
+</div>
+<div class="good">Lid on; four M3 rods through all layers into the foot; acorn nuts finger-tight plus a quarter turn.</div>
+</section>
+
+<section id="pod">
+<h2>7 · Skin pod (P08, P09, P12)</h2>
+
+<div class="card" data-k="nau">
+<header><div class="t"><h3>NAU7802 scale + TAL221 load cell</h3><div class="pn">SparkFun SEN-15242</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<dl>
+<dt>Where</dt><dd>NAU7802 on the pod floor; load cell on its pedestal under the pan.</dd>
+<dt>Held by</dt><dd>NAU7802: 4× M2.5×5 into the floor inserts.</dd>
+<dt>Prep</dt><dd>Cut its I2C pull-up jumper.</dd>
+<dt>Address</dt><dd><span class="addr">0x2A</span> on ch4</dd>
+</dl>
+</div>
+
+<div class="card" data-k="ads">
+<header><div class="t"><h3>ADS1115 ADC, 12 V boost, Rev P wind sensor</h3><div class="pn">Adafruit 1085, Pololu U3V16F12, Modern Device Rev P</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<dl>
+<dt>Where</dt><dd>ADS1115 and boost on the pod side walls; Rev P on its posts.</dd>
+<dt>Held by</dt><dd>ADS1115 and boost: foam tape. Rev P: its posts.</dd>
+<dt>Connects</dt><dd>Rev P +V through the 1N4148 from the boost (11–11.9 V); its OUT and TMP to ADS1115 A0 and A1.</dd>
+<dt>Address</dt><dd>ADS1115 <span class="addr">0x48</span> on ch4</dd>
+</dl>
+<div class="note"><b>Check before connecting the ADC:</b> at full fan, the Rev P outputs must stay below 3.3 V.</div>
+</div>
+
+<div class="card" data-k="p12">
+<header><div class="t"><h3>Pod cable through P12</h3><div class="pn">500 mm flexible Qwiic with a 0.5 A PTC in its red wire</div></div><label class="tick"><input type="checkbox">Done</label></header>
+<dl>
+<dt>Where</dt><dd>P12 snaps between the two ribs on the inside of P03's rear wall, at the cable pass-through.</dd>
+<dt>Connects</dt><dd>Pod → through P12 → <b>mux ch4</b>.</dd>
+</dl>
+<div class="note"><b>Check the fit.</b> P12's cable hole is 2.3 mm. Push the cable through before snapping it in. If it is tight or loose, tell me the measured cable diameter and I'll resize the clamp.</div>
+</div>
+</section>
+
+<section id="checks">
+<h2>8 · Bring-up (one connector at a time)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Step</th><th>Plug in</th><th>Expect</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Nothing</td><td>5.0–5.2 V at the screw terminal, 3.2–3.4 V sensor rail; no continuity between the sensor rail and the bonnet's printed 3.3 V strip (power off)</td></tr>
+<tr><td>2</td><td>Bonnet I2C lead → mux input</td><td><span class="addr">i2cdetect -y 1</span> shows 0x70 only</td></tr>
+<tr><td>3</td><td>Lid chain</td><td>0x53, 0x10, 0x39 on bus 1</td></tr>
+<tr><td>4</td><td>Each channel in turn</td><td>The addresses in the mux table. <span class="addr">i2cdetect -l</span> lists the eight channel buses.</td></tr>
+<tr><td>5</td><td>Software I2C lead, then SEN66</td><td><span class="addr">i2cdetect -y 3</span>: 0x67, then 0x6B</td></tr>
+<tr><td>6</td><td>SPI join</td><td>ADXL355 IDs 0xAD, 0x1D, 0xED</td></tr>
+<tr><td>7</td><td>I2S plug</td><td>Stereo test: tap each mic and see its own channel</td></tr>
+<tr><td>8</td><td>Camera ribbon</td><td>imx708_wide listed</td></tr>
+<tr><td>9</td><td>Pod cable</td><td>ch4: 0x2A and 0x48</td></tr>
+</tbody></table></div>
+<p>The <span class="addr">config.txt</span> lines in the v3 wiring spec still apply: the <span class="addr">pca9548</span> overlay at 0x70 is the right driver for this mux. GPIO17 drives its RST pin high; pulse it low for 10 ms to reset the mux.</p>
+<p>Scope the SDA low level on ch0, ch1 and ch6 once: it must stay below 0.4 V.</p>
+</section>
+
+<footer>SenseCube v5 · insert positions and screw lengths match the insert guide and <span class="addr">inserts.json</span> in Downloads\SenseCube_v5.</footer>
+</main>
+<script>
+(function(){
+  var KEY='sensecube-v5-guide-ticks', st={};
+  try{ st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ st={}; }
+  var cards=[].slice.call(document.querySelectorAll('.card[data-k]'));
+  function upd(){
+    var n=0; cards.forEach(function(c){ if(c.classList.contains('done')) n++; });
+    document.getElementById('prog').textContent=n+' / '+cards.length+' done';
+  }
+  cards.forEach(function(c){
+    var cb=c.querySelector('input[type=checkbox]'), k=c.getAttribute('data-k');
+    if(st[k]){ cb.checked=true; c.classList.add('done'); }
+    cb.addEventListener('change',function(){
+      c.classList.toggle('done',cb.checked); st[k]=cb.checked;
+      try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){}
+      upd();
+    });
+  });
+  upd();
+})();
+</script>
+</body>
+</html>
