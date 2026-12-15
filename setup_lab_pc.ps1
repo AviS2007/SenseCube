@@ -90,7 +90,7 @@ $syncArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $sync)
 if ($Dest) { $syncArgs += @('-Dest', $Dest) }
 Write-Host '  Copying the Pi''s data here (the first time can take a while: photos are ~1 GB)...'
 & powershell.exe @syncArgs
-if ($LASTEXITCODE -ne 0) { Todo 'The first copy failed; see pi_data\sync_log.txt.'; exit 1 }
+if ($LASTEXITCODE -ne 0) { Todo 'The first copy failed; see sync_log.txt in the data folder.'; exit 1 }
 Ok 'Data copied'
 
 if ($NoTask) { Ok 'Skipped the scheduled task (-NoTask)' }

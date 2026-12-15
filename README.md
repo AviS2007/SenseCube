@@ -1,130 +1,367 @@
 # SenseCube
 
-Five-sense environment tower on a Raspberry Pi Zero 2 W. Current design: **v6**. Edit v6 in place; only move to a new version number when that's decided.
+A small tower that watches a lab bench: air, light, sound, motion, people nearby, and a beaker of water. A Raspberry Pi inside reads every sensor about every 4 seconds and takes a photo every 5 minutes, day and night. A Windows PC copies the data over the network.
 
-## Set up a lab PC to collect the data (about 10 minutes)
+**The Pi does the logging on its own.** If the PC is off or asleep nothing is lost; the next copy catches up.
 
-The Pi logs on its own, around the clock; a PC only collects copies of the data. Any Windows 10/11 PC on the lab tailnet can do it. No admin rights needed, apart from installing Tailscale.
+### Status on 15 December 2026
 
-1. **Install Tailscale** and sign in to the lab tailnet, the one that lists `sensecube`: https://tailscale.com/download/windows (or `winget install Tailscale.Tailscale`).
-2. **Get this repo** (private: the PC's GitHub account needs access): `git clone https://github.com/AviS2007/SenseCube.git`, or open that page and use Code > Download ZIP.
-3. **Run the setup** from the repo folder in PowerShell:
-
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File setup_lab_pc.ps1
-   ```
-
-   It checks Tailscale, logs in to the Pi, and adds `ssh sensecube` as a shortcut. It copies everything the Pi has into `pi_data\` (the first copy is about 1 GB, mostly photos). Then it makes the scheduled task **"SenseCube Pi sync"**, which copies new data every 15 minutes while someone is logged in. Use `-Dest D:\SomeFolder` to keep the data outside the repo, or `-NoTask` to skip the task. It is safe to run again. If anything is missing, it says what to do and stops.
-
-   If the PC can't log in, the tailnet's access rules don't let this PC use Tailscale SSH. The script then makes a key and prints a one-line command to authorise it from a PC that can already log in.
-
-**Day to day**
-
-| To | Run (from the repo folder) |
+| | |
 |---|---|
-| See if the cube is healthy (network, services, power, newest row, empty columns) | `powershell -ExecutionPolicy Bypass -File pi\pi_status.ps1` |
-| Copy new data now | `powershell -ExecutionPolicy Bypass -File pi\sync_from_pi.ps1` |
-| Log in to the Pi | `ssh sensecube` |
-| Follow the logger live | `ssh -t sensecube journalctl -u sensecube-logger -f` |
-| Put changed Pi code/config from this repo onto the Pi | `powershell -ExecutionPolicy Bypass -File pi\deploy_to_pi.ps1 -DryRun`, then without `-DryRun` |
+| Logging | Running. Every fitted sensor works except the scale. |
+| Scale | Not working: faulty board, unplugged. Its two columns stay empty. |
+| Dissolved oxygen | Calibrated 15 Dec. **Only valid while the water is being stirred.** |
+| pH and conductivity | Logging but **not calibrated**. Use for changes, not exact values. |
 
-Run the 15-minute sync on **one** PC at a time if the CSVs go into git: two PCs committing the same growing day file will conflict. To stop the task on a PC: `Unregister-ScheduledTask "SenseCube Pi sync"`.
+### Contents
 
-**Safety rules for the cube:** never take the SD card out. Shut the Pi down before cutting power (`ssh sensecube sudo systemctl poweroff`, then wait for the green LED to go out). Power it down before plugging boards in or touching the scale terminals.
+1. [Set up a lab PC](#1-set-up-a-lab-pc)
+2. [Everyday tasks](#2-everyday-tasks)
+3. [Rules that protect the cube](#3-rules-that-protect-the-cube)
+4. [The data files](#4-the-data-files)
+5. [Which reading should I use?](#5-which-reading-should-i-use)
+6. [Every sensor and column](#6-every-sensor-and-column)
+7. [The water probes](#7-the-water-probes)
+8. [If something goes wrong](#8-if-something-goes-wrong)
+9. [How the Pi works](#9-how-the-pi-works)
+10. [What every script does](#10-what-every-script-does)
+11. [Still to do](#11-still-to-do)
+12. [Where everything is](#12-where-everything-is)
 
-## What's where
+---
 
-| Folder | Contents |
-|---|---|
-| `releases/SenseCube_v6/` | **What to print now:** P02 and P03 STL/STEP, `insert_guide.html`, `sensor_guide.html`, `inserts.json`, design script snapshot |
-| `releases/SenseCube_v4/`, `SenseCube_v5/` | Earlier print sets. All v4 parts were printed; P07 and P11 were reprinted from v5. |
-| `cad/scripts/` | The design and check tools (Python, OpenCascade). `design_v6.py` is the current design; v3–v5 are kept for history. |
-| `cad/out_v6/` | Full v6 build: every part's STL and STEP, extra STEP (cables, plugs, boards), `inserts.json`, `p02fix_paths.json` |
-| `cad/out_orig/`, `out_v4/`, `out_v5/` | Earlier full builds |
-| `cad/vendor/` | Vendor 3D models the clash check uses (`named/`), the DFRobot SEN0473 drawing, and Adafruit's 5-port hub board file |
-| `cad/reports/` | Clash reports (`real_v*.txt`) and insert checks (`ins_design_v*.txt`) |
-| `cad/tools/` | Small helpers: STL volume, debug, the v4/v5 patch scripts, and a Fusion body-swap script template |
-| `docs/` | `SenseCube_v3_build_guide.md` (bench bring-up and build order), plus working copies of the insert and sensor guides |
-| `pi/` | Code for the Pi: `sensecube_read.py` (logger: all sensors, Atlas EZOs, mic levels), `sensecube_photo.py` + `sensecube-photo.timer/.service` (photo every 5 min), `sensecube_check.py` (one-shot sensor check), `scale_cal.py`, `sensecube-logger.service`, `config_additions.txt`, `sdcard/` (boot-partition files for a fresh card). Installed on the Pi too: `wifi-watchdog.sh/.service/.timer`, `sensecube-diag` + `.service/.timer`, `journald-sensecube.conf`, `set-uoft.sh`; `requirements-pi.txt` (logger venv). PC side: `sync_from_pi.ps1`, `pi_status.ps1`, `deploy_to_pi.ps1` |
-| `reference/` | Yang's original v3 package (`yang_v3/`: assembly, review, purchase list, wiring spec, cable schedule, figures) and the design doc `Design_SCQ.docx` |
+## 1. Set up a lab PC
 
-**Fusion 360** (project SDL1, folder *Yang*): `SenseCube v6` is the current assembly, with `P13 Foot stand-in` as its own parametric file, xref'd in. `SenseCube v3`, `v4` and `v5` are kept unchanged.
+Works on Windows 10 or 11. Allow about 10 minutes, plus the first copy (over 1 GB, mostly photos).
 
-## Running the CAD tools
+**Step 1. Install Tailscale** from https://tailscale.com/download/windows and sign in to the lab's Tailscale network, the one that lists `sensecube`. This is the private network the PC uses to reach the Pi.
 
-They use the Python venv at `C:\Users\avi1s\scad\venv` (Python 3.13, `cadquery-ocp` 7.9.3, `numpy`). Run them from `cad/scripts`:
+**Step 2. Get this repo.** It is private, so the PC needs a GitHub account with access. Either use Git:
 
 ```powershell
-cd cad\scripts
-C:\Users\avi1s\scad\venv\Scripts\python run_parts.py ..\out_v6 design_v6          # every printed/machined part -> STL + STEP
-C:\Users\avi1s\scad\venv\Scripts\python check_real.py ..\vendor\named design_v6 design_v5 > ..\reports\real_v6.txt   # clash check with real vendor models (~3 min)
-C:\Users\avi1s\scad\venv\Scripts\python check_inserts.py design_v6                 # heat-set insert wall check
-C:\Users\avi1s\scad\venv\Scripts\python export_inserts.py design_v6 ..\out_v6\inserts.json
-C:\Users\avi1s\scad\venv\Scripts\python export_extra.py ..\out_v6\extra_STEP design_v6 W_C06 M_Mated   # chosen components to STEP, world coords
+git clone https://github.com/AviS2007/SenseCube.git
 ```
 
-After changing a part: rebuild, run the clash and insert checks, copy the changed STL/STEP into `releases/SenseCube_v6/`, then update the Fusion assembly.
+or, without Git, open https://github.com/AviS2007/SenseCube, choose **Code > Download ZIP**, and unzip it.
 
-## The Pi
+**Step 3. Run the setup.** Open PowerShell in the `SenseCube` folder and run:
 
-- Raspberry Pi OS Lite 64-bit (Trixie), hostname `sensecube`, user `sensecube`.
-- **Network (since 2026-12-14): UofT Wi-Fi + Tailscale.** The Pi joins **UofT** (WPA2-Enterprise, NetworkManager profile `UofT`, priority 20), with the PC hotspot **OT2-Uplink** kept as a fallback (priority 10). It is on the lab tailnet as `sensecube` (100.72.123.120, tagged device, Tailscale SSH on). So any tailnet PC reaches it with `ssh sensecube@sensecube`, wherever the Pi is. The Zero 2 W only does 2.4 GHz.
-  - The UofT login is a personal UTORid stored on the Pi. If that password changes, the Pi drops off UofT. Turn the hotspot on, log in, and run `sudo ./set-uoft.sh` (it asks for the UTORid and password and echoes nothing). The photoreactor Pi (`photoreactor`) is set up the same way and has its own copy.
-  - `wifi-watchdog.timer` checks the gateway every minute. After 3 failures it reconnects to the best known network in range, after 6 it reloads the Wi-Fi driver, and after 10+ with no networks visible it does a clean reboot (at most hourly).
-  - Old key login still works: `~/.ssh/sensecube_ed25519` on the original laptop. Keys are deliberately **not** in this repo; never commit them.
-- `config.txt` additions are in `pi/config_additions.txt` (mux with `disconnect_on_idle`, software I2C bus 3 on GPIO23/24, SPI, mux reset on GPIO17, camera).
-- **Logging (installed 2026-12-02):**
-  - The `sensecube-logger` service (venv `~/sensecube/venv`) writes one 61-column CSV per day to `~/sensecube/data/`, every ~3–4 s. It covers every sensor, the 4 EZOs (`do_mgL, pH, ec_uScm, rtd_C`), the mic levels (`mic_*_dbfs` and `mic_*_dbspl`) and the SEN66 (added 2026-12-02 16:22: `pm1/pm25/pm4/pm10_ugm3, sen66_C, sen66_RH, voc_index, nox_index, co2_ppm`). When the column layout changes, that day's earlier rows are kept as `<date>-old-HHMMSS.csv`.
-  - Mic notes: the left and right I2S slots are swapped in software, because the left mic's SEL is tied to 3V. The first 8 s of capture are discarded. dB SPL = dBFS + 123 (datasheet −26 dBFS at 94 dB SPL, +3 dB because dBFS here is RMS against peak); unweighted, nominal sensitivity. A quiet room reads about −64 dBFS ≈ 59 dB SPL.
-  - SEN66 notes: CO₂ is empty for the first few seconds after start. The VOC and NOx indices restart their learning every time the logger restarts and need roughly an hour before they mean much (VOC 100 = this location's normal; NOx 1 = normal).
-  - Radar (C4001) tuned 2026-12-03: range 0.6–2.4 m (was 0.6–6 m), trigger sensitivity 3 (was 5), hold sensitivity 4 (was 7), hold time 15 s. With the factory settings it read "present" ~87 % of the night while the IR sensor saw nobody. The logger re-applies the tuning at start-up (`C4001.TUNING` in `sensecube_read.py`). 2.4 m is the shortest range the radar accepts. For "is someone at the cube", `ir_person` is the better signal.
-  - Most temperatures read 29–40 °C and RH ~20 % because the electronics heat the inside of the cube; they are not room conditions.
-  - The service re-attaches the mux before it starts, in case the mux missed its probe at boot.
-  - `sensecube-photo.timer` takes a still every 5 min to `~/sensecube/photos/<date>/HHMMSS.jpg`, not rotated: raw frames are upright with the cube standing in place (checked 2026-12-02).
-  - Follow the log with `journalctl -u sensecube-logger -f`.
-  - **On the PC:** `pi\sync_from_pi.ps1` copies new and changed logs and photos into `pi_data\` over the network (Tailscale name `sensecube`, falling back to the hotspot name `sensecube.mshome.net`). It never needs the SD card out. `setup_lab_pc.ps1` sets it up on a new PC. Run it with `powershell -ExecutionPolicy Bypass -File pi\sync_from_pi.ps1`. `pi_data\data\*.csv` is tracked by git; photos and `sync_log.txt` are ignored. The Windows scheduled task **"SenseCube Pi sync"** runs it every 15 min; remove it with `Unregister-ScheduledTask "SenseCube Pi sync"`.
-  - **No clock battery:** the timestamps are only right once the Pi has had network time since boot.
-- **Status 2026-12-02:** the old card's install stopped booting, so the card was reimaged (Pi OS Lite 64-bit, built 2026-12-01). The Pi now comes up at `192.168.137.202` (MAC 88:a2:9e:b5:41:7f). `pi/sdcard/` holds the files to copy onto a freshly flashed card's boot partition (`user-data`, `meta-data`, the `config.txt` block, plus `network-config` from `pi/sdcard_backup_2026-12-02/`, which is git-ignored because it holds the Wi-Fi password). About 90 s after each boot the Pi writes `sensecube_diag.txt` to the boot partition. The device at .93 is the photoreactor's Pi: leave it alone.
-- **Sensor check 2026-12-02, afternoon: every fitted device answers.** All fitted I2C sensors, the 4 Atlas EZOs (I2C mode), MCP9601, SEN66 and the ADXL355 (AD 1D ED). Camera Module 3 Wide (IMX708) detected and takes stills (rpicam-still); ch2 (MLX90640) isn't fitted.
-  - **Real readings (logger venv now on the Pi at `~/sensecube/venv`):** LTR390, VEML7700, AS7341, BMP580, MLX90393, BME688, SHT45, C4001, NAU7802 (raw only), STHS34PF80, TMP117, H2, MCP9601 and ADXL355 all return plausible values. The EZOs answer `R` (no probes yet: RTD gives -1023, pH/DO/EC meaningless).
-  - **Mics work.** The first ~7 s of any capture is garbage; real audio after that. The tap test showed each mic on its own channel, but swapped: the left mic is in the right slot. The guide's "left SEL → 3V" was wrong; it's handled in software. Also: scale not calibrated (`scale_cal.py`), MLX90640 not fitted, Atlas probes not attached or calibrated, type-K probe response untested.
-  - **Intermittent main bus = the plug at the mux input.** Wiggling it brought the bus up and down live. Secure it, e.g. replace the lead or tack it down once seated. If the mux was absent at boot, the channel buses won't exist; rebind without rebooting: `echo 1-0070 | sudo tee /sys/bus/i2c/drivers/pca954x/bind`.
-  - **Always shut the Pi down before cutting power** (`sudo poweroff`, wait for the green LED to go out). A power cut emptied NetworkManager's netplan Wi-Fi file (`/etc/netplan/90-NM-*.yaml`, 0 bytes) and the Pi lost Wi-Fi. The fix was a NetworkManager keyfile, `/etc/NetworkManager/system-connections/OT2-Uplink.nmconnection`, written by a one-time `systemd.run=` script on the boot partition. Pi OS here ignores a changed cloud-init `instance_id`.
-  - The Pi Zero 2 W only does 2.4 GHz. The PC hotspot follows the band of the PC's own Wi-Fi, so if the PC is on 5 GHz eduroam/UofT, the Pi can't see OT2-Uplink.
+```powershell
+powershell -ExecutionPolicy Bypass -File setup_lab_pc.ps1 -Dest "$HOME\SenseCubeData"
+```
 
-- **Status 2026-12-14: everything logs except the scale.**
-  - **Scale board (NAU7802) is faulty and disconnected.** With it attached, any access to mux ch4 corrupts the mux: ch5–ch7 (IR, TMP117, H2, Atlas) stop answering, even from a cold start and after its broken connector pin was fixed. The logger leaves it out (`add("NAU7802", ...)` is commented out), so `scale_raw`/`scale_g` stay empty. The load cell itself measures fine and can be reused. With a new board: power down, plug into ch4, check the bus, re-enable that line, recalibrate with `scale_cal.py` (empty pan, then 13.8 g).
-  - The Atlas reader now starts if any EZO answers, and a missing card gives an empty column instead of stopping all four.
-  - The journal keeps up to 1 GB (`journald-sensecube.conf`); 60 MB only held ~7 h.
-  - The magnetometer is left raw (no reference to calibrate against).
+It checks Tailscale, logs in to the Pi, copies all the data into a `SenseCubeData` folder in your user folder, then repeats the copy every 15 minutes. It needs no admin rights and is safe to run again. If something is missing, it says what to do and stops.
 
-## Skin pod load-cell fix (2026-12-03, v6 in place)
+> **If it can't log in to the Pi:** it makes a key and prints one command. Run that command on a PC that already reaches the Pi, then run the setup again.
 
-The v3–v5 pod modelled the TAL221 as a plain block. The real cell (HT Sensor drawing) has, at each end, 2 holes **6 mm apart across the width, 3.5 mm from the end**: M3 threaded at the wire end, Ø3.2 clearance at the other. Only the 7 mm end blocks may touch anything; the middle 33 mm flexes. Changes:
-- **P08 pod housing:** pedestal holes moved to that pattern (2 × M3×15 pan head from under the pod, up into the cell's threads). The pedestal now touches only the fixed end block, with 1 mm under the beam.
-- **P14 pan adapter (new, PETG):** bolts to the load end with **one M3×10 pan head** up through one of the Ø3.2 holes into one M3 heat-set insert (4 mm engagement).
-  - Two side lips hug the cell's end block so it can't swing.
-  - Only one screw because two M3 inserts 6 mm apart would leave a 1.3 mm web, and M2.5×10 isn't in stock (M2.5×6 is too short).
-  - It clears the flexure by 0.8 mm.
-  - Fit it on the bench before the cell goes onto the pedestal.
-- **P15 evaporation pan (new, PETG), replacing the machined C02:** same Ø44 dish. It lifts off the adapter's Ø6 post (Ø6.3 socket) for filling and cleaning. Print upright with supports under the dish.
-- **P09 pod lid:** pan hole Ø8 → Ø13.
-- Checks: no new clashes for the pod parts (`cad/reports/real_v6.txt`); the P14 inserts pass the wall check.
-- The Fusion v6 assembly is **not** updated yet.
+**Step 4. Keep the PC awake.** The copy only runs while the PC is on and an account is signed in. Locking the screen is fine. This turns off sleep while plugged in:
 
-## P10 probe rack for the flanged beakers (2026-12-04, v6 in place)
+```powershell
+powercfg /change standby-timeout-ac 0
+```
 
-The lab's 250 mL beakers are flanged (calipers: flange OD 75.6, body OD 68.2, flare 7 mm deep, spout 15.4 wide). The old rack's tabs sat at Ø70.8–75.2, so they hit the flange.
-- **Tabs moved out** to grip the outside of the flange lip: inner faces Ø76.4 (0.4 mm clearance per side), 2.4 mm thick, 5 mm deep (inside the 7 mm flare).
-- Bar lengthened from 80 to 85.2 mm to carry them. The probe holes, set-screw pads and M3 inserts are unchanged.
-- Fit it with the bar at about 90° to the spout.
-- **Fusion part (2026-12-07):** "SenseCube P10 Probe rack (flanged beaker)" in SDL1 / Yang. Parametric (26 user parameters, e.g. `flange_od`, `tab_clear`, probe diameters and spacings); this is the copy to edit. It is not yet inserted into the SenseCube v6 assembly.
-- The beaker model in `design_v6.py` now has the measured flange. `releases/SenseCube_v6/` has the new P10 STL and STEP.
+**Step 5. Check it worked.**
 
-## Open items
+```powershell
+powershell -ExecutionPolicy Bypass -File pi\pi_status.ps1
+```
 
-- **Foot trunk** (mux ch6 → TMP117) routes at about 263 mm. A 200 mm Qwiic is too short; use a ≥ 300 mm or the 500 mm one.
-- **Type-K probe:** no panel jack was bought. The probe lead comes in through the old jack opening below the MCP9601. Send the lead diameter to turn that opening into a proper cable hole with strain relief.
-- **P13 foot stand-in:** edits made in its Fusion file don't flow back into `design_v6.py` or the machined C01 foot.
-- **Guessed sizes** (no vendor 3D model): the Atlas EZO circuits and carriers (stack set from the fit test: 15.5 mm pitch), the MCP9601 terminal block, and the mic mounting-hole spacing (photo-measured). Check with calipers before a print that depends on them.
-- **Parts never bought** (removed from the model): Rev P wind sensor, ADS1115, 12 V boost, 1N4148, USB-C breakout 4090, MF-R250, Omega MPJ-K-F jack.
+You should see every service `active`, a `last row` from a few seconds ago, and `empty 2 of 59 columns: scale_raw scale_g`. After 15 minutes, check that a new line has appeared in `SenseCubeData\sync_log.txt`.
+
+**Step 6. Stop the copy on the old PC**, once the new one is working. Run this on the old PC:
+
+```powershell
+Unregister-ScheduledTask "SenseCube Pi sync"
+```
+
+Photos can show people in the lab, so think about who can open the data folder on a shared PC.
+
+---
+
+## 2. Everyday tasks
+
+Run these in PowerShell from the `SenseCube` folder.
+
+| I want to | Command |
+|---|---|
+| Check the cube is healthy | `powershell -ExecutionPolicy Bypass -File pi\pi_status.ps1` |
+| Copy new data right now | `Start-ScheduledTask "SenseCube Pi sync"` |
+| See when data was last copied | Open `sync_log.txt` in the data folder |
+| Log in to the Pi | `ssh sensecube` |
+| Watch readings live (Ctrl+C to stop) | `ssh -t sensecube journalctl -u sensecube-logger -f` |
+| Restart the logger | `ssh sensecube sudo systemctl restart sensecube-logger` |
+| Shut the Pi down safely | `ssh sensecube sudo systemctl poweroff` |
+| Get the latest version of this repo | `git pull` |
+
+**Changing the code on the Pi:** edit the file in `pi\`, preview, then install. Run `git pull` first, because installing from an old copy undoes newer fixes.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File pi\deploy_to_pi.ps1 -DryRun
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File pi\deploy_to_pi.ps1
+```
+
+---
+
+## 3. Rules that protect the cube
+
+- **Shut the Pi down before unplugging it.** Run the shut-down command, then wait for the green light to go out. A sudden power cut has corrupted its Wi-Fi settings before.
+- **Never take the SD card out.** It is hard to reach, and everything can be done over the network.
+- **Power down before plugging or unplugging any sensor board.**
+- **Do not reconnect the old scale board.** It stops several other sensors from working.
+- **Never put keys or passwords in this repo.**
+
+---
+
+## 4. The data files
+
+| What | Where, inside the data folder | Size |
+|---|---|---|
+| Readings | `data\2026-12-14.csv`, one file per day | about 6.5 MB a day |
+| Photos | `photos\2026-12-14\030025.jpg`, named by time (03:00:25) | about 110 MB a day |
+| Copy history | `sync_log.txt` | small |
+
+- Each row is one round of all the sensors, about 4.3 seconds apart. Times are Toronto time.
+- **An empty cell means that sensor gave no valid reading in that round.** One now and then is normal. A whole empty column means a problem.
+- A file named like `2026-12-02-old-162252.csv` holds that day's earlier rows from before the columns changed.
+- The Pi keeps its own copy of everything and nothing is deleted automatically. It has room for roughly a year more.
+- The CSVs in `pi_data\` in this repo are a snapshot up to 14 December. New data is in the lab PC's data folder and on the Pi, not on GitHub.
+
+**Ignore the first 2 minutes after a restart.** The air quality sensor shows about 26 °C with VOC and NOx at 0 while it starts up, and the microphones are blank for the first few rows.
+
+---
+
+## 5. Which reading should I use?
+
+Several sensors measure the same thing and disagree, mostly because of where they sit. Use these:
+
+| For | Use | Not |
+|---|---|---|
+| Air temperature | `sht_C` | `bme_C`, `bmp_C`, `tmp117_C`: warmed by the cube |
+| Humidity | `sht_RH` | `bme_RH`: reads low because that board runs warm |
+| Air pressure | `bmp_hPa` | |
+| Water temperature | `rtd_C` | |
+| Light level | `lux` | `ltr_lux`: backup |
+| Is someone here? | `ir_person` | `radar_presence`: also sees moving machines |
+| CO2 and dust | `co2_ppm`, `pm25_ugm3` | |
+| Solvents or fumes | `voc_index`, with `gas_ohm` dropping at the same time | |
+| Noise | `mic_left_dbspl` or `mic_right_dbspl` | |
+
+The full comparison and the reason for each difference is in the [14 December data check](docs/data_check_2026-12-14.md).
+
+---
+
+## 6. Every sensor and column
+
+### Air
+
+| Sensor | Columns | Where | Notes |
+|---|---|---|---|
+| **SHT45** temperature and humidity | `sht_C`, `sht_RH` | Lower bay, by the side vents | The main air readings. |
+| **SEN66** air quality | `pm1_ugm3`, `pm25_ugm3`, `pm4_ugm3`, `pm10_ugm3`, `co2_ppm`, `voc_index`, `nox_index`, `sen66_C`, `sen66_RH` | Lower bay, rear vents | VOC and NOx are indexes against the recent past, not amounts: VOC 100 and NOx 1 are normal. They relearn for about an hour after a restart. |
+| **BMP580** pressure | `bmp_hPa`, `bmp_C` | Middle bay | Pressure matched Toronto weather data within about 2 hPa. |
+| **BME688** gas | `gas_ohm`, `bme_C`, `bme_RH`, `bme_hPa` | Lower bay, right wall | `gas_ohm` **falls** when there are fumes. |
+| **SEN0473** hydrogen | `H2_ppm`, `gas_board_C`, `gas_type` | Lower bay, front vents | Factory calibrated. Has only ever read 0; not yet tested with hydrogen. |
+
+### Light
+
+| Sensor | Columns | Where | Notes |
+|---|---|---|---|
+| **VEML7700** light level | `lux` | Lid | The main light reading. Relative, because it sits under a diffuser. |
+| **LTR390** UV and light | `uv_index`, `ltr_lux` | Lid | UV reads 0 indoors, as expected. Not yet tested with a UV source. |
+| **AS7341** colour | `415nm`, `445nm`, `480nm`, `515nm`, `555nm`, `590nm`, `630nm`, `680nm`, `clear`, `nir` | Lid | Raw counts for each colour band, for comparing over time. |
+
+### People, motion and sound
+
+| Sensor | Columns | Where | Notes |
+|---|---|---|---|
+| **STHS34PF80** infrared presence | `ir_person`, `ir_presence`, `ir_motion`, `ir_ambient_C` | Front | `ir_person` is 1 when someone is there. The others are raw signals. |
+| **C4001** radar | `radar_presence` | Front | Sees any movement from 0.6 to 2.4 m, machines included. Point it where nothing else moves. |
+| **Camera** | photos | Front | One every 5 minutes. |
+| **ADXL355** vibration | `accel_x_g`, `accel_y_g`, `accel_z_g`, `accel_C` | Foot | Sudden jumps mean the cube was bumped or moved. |
+| **Two microphones** | `mic_left_dbfs`, `mic_right_dbfs`, `mic_left_dbspl`, `mic_right_dbspl` | Side walls | Sound level only; **no audio is saved**. `dbspl` is approximate. A quiet lab reads about 60. |
+| **MLX90393** magnetic field | `mag_x_uT`, `mag_y_uT`, `mag_z_uT` | Middle bay | Use averaged changes only. Nearby steel and magnets shift it. |
+
+### Contact temperature
+
+| Sensor | Columns | Where | Notes |
+|---|---|---|---|
+| **TMP117** | `tmp117_C` | Taped to the foot | The temperature of the cube's base, not the air. |
+| **Type-K thermocouple** (MCP9601) | `thermocouple_C`, `tc_cold_junction_C` | Probe on a lead, out the back | Reads whatever the tip touches. Fix the tip in one place. `tc_cold_junction_C` is the circuit board's own temperature. |
+
+### Water
+
+| Sensor | Columns | Notes |
+|---|---|---|
+| **Atlas dissolved oxygen** | `do_mgL` | See [the water probes](#7-the-water-probes) |
+| **Atlas pH** | `pH` | |
+| **Atlas conductivity** | `ec_uScm` | |
+| **Atlas temperature** | `rtd_C` | |
+
+### Not working or not fitted
+
+| Item | Columns | State |
+|---|---|---|
+| **Scale** (NAU7802 and load cell) | `scale_raw`, `scale_g` | Empty. Needs a new board; the load cell is fine. |
+| Thermal camera, wind sensor, ADS1115 | none | Planned, never fitted |
+
+---
+
+## 7. The water probes
+
+| Probe | Colour | Calibrated? | Looking after it |
+|---|---|---|---|
+| **Dissolved oxygen** | Yellow | **Yes**, in air, 15 Dec 2026 | Needs moving water. Dab the tip gently; it has a thin membrane. |
+| **pH** | Red | No | Keep it in pH storage solution when not in use, not in DI water. |
+| **Conductivity** | Green | No | Rinse with DI between samples. Can't read reliably below about 5 µS/cm. |
+| **Temperature** | | Not needed | |
+
+**Things to know**
+
+- **Oxygen needs stirring.** The probe uses up the oxygen around its tip, so in still water the reading sinks. In our test it read 7.0 to 7.4 mg/L while swirled and fell to 4.7 within 4 minutes of stopping. Use a small stir bar on low, clear of the probes, and keep the stir plate away from the cube because its magnet affects `mag_*`.
+- **Oxygen data from before 15 Dec, 11:15** is on the old scale. Multiply it by 0.787 to compare it with newer data.
+- **Conductivity creeps up in a small beaker of DI water.** It went from 75 to 117 µS/cm in one day. The likely cause is salt that a healthy pH probe slowly releases, plus evaporation. This isn't proven. Change the water regularly.
+
+**How to calibrate**
+
+| Probe | Steps |
+|---|---|
+| Oxygen | Rinse, dab dry, hold in open air until steady (it took about 10 minutes), then save. It should then read about 9.1. |
+| pH | pH 7 first, then 4, then 10. Rinse and dab dry between each. |
+| Conductivity | Completely dry first, then a standard close to your sample. 84 or 1,413 µS/cm suits this water. |
+
+DI water is **not** a calibration standard. The calibration is stored on the circuit board in the cube, not in the probe. There is no calibration script yet: each step is saved by sending the Atlas `Cal` command to that board (addresses are in [section 9](#9-how-the-pi-works)).
+
+---
+
+## 8. If something goes wrong
+
+Start with `pi_status.ps1`. It usually points to the cause.
+
+| What you see | Likely cause | What to do |
+|---|---|---|
+| No new files on the PC, but the Pi is fine | The PC was asleep, off or signed out | Run `Start-ScheduledTask "SenseCube Pi sync"`, then turn off sleep |
+| "Pi not reachable" | Tailscale is off on the PC, or the Pi has no Wi-Fi or power | Open Tailscale and check it is connected. Try `tailscale ping sensecube`. Check the Pi has power. |
+| Pi dropped off UofT Wi-Fi for good | The password of the UofT account stored on the Pi changed | See [Wi-Fi](#wi-fi) below |
+| One column went empty | That sensor stopped answering | The logger retries by itself. If it stays empty, restart the logger. |
+| IR, TMP117, H2 and all water probes empty together | Something is upsetting the shared sensor wiring. Last time it was the scale board. | Make sure the scale board is unplugged, shut down, then power up again |
+| Most sensors empty at once | Loose plug on the sensor hub inside the cube | Shut down, reseat the plug, power up |
+| Radar says "present" all the time | A machine is moving within 2.4 m | Turn the cube, or use `ir_person` |
+| Oxygen reads low or sinks | Still water | Stir it |
+| `thermocouple_C` jumps | The probe tip was moved | Put it back and fix it in place |
+
+To see recent sensor errors:
+
+```powershell
+ssh sensecube "journalctl -u sensecube-logger --since today | grep -E 'ERROR|FAILED'"
+```
+
+---
+
+## 9. How the Pi works
+
+A Raspberry Pi Zero 2 W running Raspberry Pi OS Lite (64-bit). Name and user are both `sensecube`. Tailscale address: 100.72.123.120.
+
+### What runs on it
+
+| Service | What it does |
+|---|---|
+| `sensecube-logger` | Reads the sensors and writes the CSV. Restarts itself if it crashes. |
+| `sensecube-photo.timer` | Takes a photo every 5 minutes |
+| `wifi-watchdog.timer` | Checks the network every minute and repairs the connection if it drops |
+| `sensecube-diag.timer` | Saves a health report 90 seconds after each boot |
+| `tailscaled` | Keeps the Pi on the lab's Tailscale network |
+
+After a power cut everything starts by itself. The Pi has no clock battery, so the logger waits up to a minute for the correct time from the network.
+
+### Wi-Fi
+
+The Pi uses **UofT** Wi-Fi and falls back to the Windows hotspot **OT2-Uplink**. It can only use 2.4 GHz.
+
+The UofT login is **one person's UTORid**. If that password changes, or the person leaves, the Pi loses UofT. To update it:
+
+1. Turn on the `OT2-Uplink` hotspot (2.4 GHz) and wait a few minutes for the Pi to join.
+2. Run `ssh -t sensecube sudo ./set-uoft.sh` and enter the new login when asked. Nothing is shown as you type the password.
+3. Run `ssh sensecube sudo systemctl reboot`.
+
+### How the sensors are wired
+
+For fault-finding. Most sensors go through a hub (PCA9548, address 0x70) that splits one connection into 8 channels.
+
+| Connection | Sensors and addresses |
+|---|---|
+| Main bus (1) | Hub 0x70, LTR390 0x53, VEML7700 0x10, AS7341 0x39 |
+| Hub channel 0 | BMP580 0x47, MLX90393 0x18 |
+| Hub channel 1 | BME688 0x77, SHT45 0x44 |
+| Hub channel 2 | Empty (planned thermal camera) |
+| Hub channel 3 | C4001 radar 0x2A |
+| Hub channel 4 | Empty (scale 0x2A goes here) |
+| Hub channel 5 | STHS34PF80 0x5A |
+| Hub channel 6 | TMP117 0x48, hydrogen 0x74 |
+| Hub channel 7 | Atlas oxygen 0x61, pH 0x63, conductivity 0x64, temperature 0x66 |
+| Second bus (3) | MCP9601 thermocouple 0x67, SEN66 0x6B |
+| SPI | ADXL355 |
+| I2S | Both microphones |
+| Camera port | Camera Module 3 Wide |
+
+---
+
+## 10. What every script does
+
+### On the PC
+
+| File | What it does |
+|---|---|
+| `setup_lab_pc.ps1` | One-time setup of a new PC. `-Dest` picks the data folder; `-NoTask` skips the 15-minute copy. |
+| `pi\pi_status.ps1` | Health check: network, services, power, disk space, newest row, empty columns |
+| `pi\sync_from_pi.ps1` | Copies new and changed data. The 15-minute task runs this. If you run it yourself, add the same `-Dest`. |
+| `pi\deploy_to_pi.ps1` | Installs changed files from `pi\` on the Pi and restarts what changed. `-DryRun` only lists them. |
+
+### On the Pi
+
+| File in `pi\` | What it does |
+|---|---|
+| `sensecube_read.py` | **The logger.** Each sensor is read on its own, so one failure never stops the rest. Missing sensors are retried every minute. |
+| `sensecube_photo.py` | Takes one photo |
+| `sensecube_check.py` | Lists which sensors answer. For bench testing; stop the logger first. |
+| `scale_cal.py` | Calibrates the scale, once it has a new board |
+| `set-uoft.sh` | Changes the UofT Wi-Fi login |
+| `wifi-watchdog.sh` | Repairs the Wi-Fi: reconnects after 3 failed checks, reloads the driver after 6, and restarts the Pi (at most once an hour) if it sees no networks at all |
+| `sensecube-diag` | Writes the boot health report |
+| `*.service`, `*.timer` | Tell the Pi when to run each of the above |
+| `journald-sensecube.conf` | Keeps up to 1 GB of logs |
+| `requirements-pi.txt` | Python packages the logger needs |
+| `config_additions.txt`, `sdcard\` | Only for setting up a new SD card from scratch |
+
+---
+
+## 11. Still to do
+
+- [ ] **Scale:** fit a new NAU7802 board on hub channel 4, with the power off. Check the other sensors still read, turn the scale back on in `sensecube_read.py` (the `add("NAU7802", ...)` line), then run `scale_cal.py` with the 13.8 g weight.
+- [ ] **Oxygen:** add gentle stirring to the beaker.
+- [ ] **pH and conductivity:** calibrate.
+- [ ] **Water probes:** use `rtd_C` to correct the other three. They currently assume 20 or 25 °C.
+- [ ] **Radar:** turn the cube away from the gantry machine.
+- [ ] **Thermocouple:** fix the tip in one place.
+- [ ] **Air temperature:** compare `sht_C` with a trusted thermometer once.
+- [ ] **UV and hydrogen:** test each once with a real source.
+- [ ] **Wi-Fi:** replace the personal UTORid with a lab account, if UofT allows it.
+
+---
+
+## 12. Where everything is
+
+| Folder or page | What's in it |
+|---|---|
+| `pi/` | All the code for the Pi, and the PC scripts |
+| `pi_data/` | Data snapshot up to 14 December 2026, and samples |
+| [docs/data_check_2026-12-14.md](docs/data_check_2026-12-14.md) | Full check of one day: every sensor, every disagreement and why |
+| [docs/hardware_and_cad.md](docs/hardware_and_cad.md) | Parts, printing, CAD tools, design changes and open hardware items |
+| [docs/pi_history.md](docs/pi_history.md) | Dated technical notes from building the Pi |
+| [docs/SenseCube_v3_build_guide.md](docs/SenseCube_v3_build_guide.md) | Build order and wiring, from the original v3 |
+| `docs/sensor_guide.html`, `docs/insert_guide.html` | Step-by-step assembly guides (download and open in a browser) |
+| `releases/SenseCube_v6/` | Current parts to print |
+| `cad/` | Design files and scripts |
+| `reference/` | The original v3 package and design document |

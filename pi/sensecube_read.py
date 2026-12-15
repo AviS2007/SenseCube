@@ -142,6 +142,8 @@ class GasSensor:
 
     def read(self):
         r = self._cmd(0x86)
+        if r[2] == 0xFF and r[3] == 0xFF:           # 65535 = no valid value (seen 9-10 Dec)
+            raise IOError("H2 board sent an invalid value")
         ppm = (r[2] << 8) + r[3]
         ppm *= {1: 0.1, 2: 0.01}.get(r[5], 1)
         t = self._cmd(0x87)
@@ -415,8 +417,15 @@ def build_sensors():
 
     # Lid (main bus)
     import adafruit_ltr390, adafruit_veml7700, adafruit_as7341
-    add("LTR390", lambda: adafruit_ltr390.LTR390(main),
-        lambda d: {"uv_index": round(d.uvi, 2), "ltr_lux": round(d.lux, 1)})
+
+    def ltr_read(d):
+        # 2026-12-15: the driver accepts the "data ready" flag left over from
+        # the light reading, so it can return before the UV conversion (~33 ms)
+        # has finished. Switch to UV, let conversions complete, then read.
+        d._mode = adafruit_ltr390.UV
+        time.sleep(0.15)
+        return {"uv_index": round(d.uvi, 2), "ltr_lux": round(d.lux, 1)}
+    add("LTR390", lambda: adafruit_ltr390.LTR390(main), ltr_read)
     add("VEML7700", lambda: adafruit_veml7700.VEML7700(main),
         lambda d: {"lux": round(d.lux, 1)})
     add("AS7341", lambda: adafruit_as7341.AS7341(main),
